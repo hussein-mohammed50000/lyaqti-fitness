@@ -1,16 +1,1 @@
-const CACHE = 'fit-v6';
-const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './14-icon-192.png', './15-icon-512.png'];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
-// network first so updates arrive; cache is the offline fallback
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => {
-    if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
-    return r;
-  }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
-});
+const CACHE = 'fit-v7';\nconst FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './14-icon-192.png', './15-icon-512.png'];\nself.addEventListener('install', e => {\n  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));\n});\nself.addEventListener('activate', e => {\n  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));\n});\n// network first so updates arrive; cache is the offline fallback\nself.addEventListener('fetch', e => {\n  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;\n  e.respondWith(fetch(e.request).then(r => {\n    if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }\n    return r;\n  }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));\n});
