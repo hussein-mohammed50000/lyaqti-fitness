@@ -109,3 +109,7 @@ a.go{display:block;color:inherit;text-decoration:none}
 .guide ol,.guide ul{margin:0;padding-inline-start:20px;line-height:1.8;font-size:14px}
 .guide .gl{display:flex;gap:8px;margin-top:10px}.guide .gl a{flex:1;text-align:center;text-decoration:none;display:block}
 .exg{background:none;border:0;color:var(--ac2,#38bdf8);font-size:13px;padding:0 6px;text-decoration:underline}
+
+.mic{width:52px;flex:none;margin:0;padding:10px 0;font-size:20px}
+.mic.rec{background:#ef4444;color:#fff;border-color:#ef4444;animation:mp 1s infinite}
+@keyframes mp{50%{opacity:.55}}

@@ -648,7 +648,7 @@ function paintChat() {
   el.innerHTML = `<div class="chh"><b>المساعد</b><button id="chX" class="btn sec small" style="margin:0">إغلاق</button></div>
   <div class="chm" id="chm">${chatMsgs.length ? '' : '<div class="mut" style="text-align:center;margin-top:20px">اكتب زي: "ضيف لي طبق كشري" أو "سجلت بنش 60×10" أو "امسح آخر وجبة".<br>الإضافة بتتنفذ على طول وفيها زرار تراجع. المسح بيطلب تأكيدك.</div>'}
   ${chatMsgs.map((m, i) => m.k === 'u' ? `<div class="bub u">${esc(m.t)}</div>` : m.k === 'a' ? `<div class="bub a">${esc(m.t)}</div>` : m.k === 'ok' ? `<div class="bub s">${esc(m.t)} ${m.undo ? `<a href="#" data-undo="${i}">تراجع</a>` : ''}</div>` : m.k === 'del' ? `<div class="bub s">${esc(m.t)} ${m.done ? '(اتمسح)' : `<a href="#" data-conf="${i}">تأكيد المسح</a>`}</div>` : `<div class="bub e">${esc(m.t)}</div>`).join('')}</div>
-  <form id="chF" class="chf"><input id="chI" placeholder="اكتب رسالتك..." autocomplete="off"><button class="btn small" style="margin:0">إرسال</button></form>`;
+  <form id="chF" class="chf"><input id="chI" placeholder="اكتب أو سجّل صوت..." autocomplete="off"><button type="button" class="btn sec mic" data-mic="#chI" data-send="1" aria-label="تسجيل صوتي">🎤</button><button class="btn small" style="margin:0">إرسال</button></form>`;
   $('#chX').onclick = () => { chatOpen = false; el.style.display = 'none'; render(); };
   $('#chF').onsubmit = sendChat;
   el.querySelectorAll('[data-undo]').forEach(a => a.onclick = ev => { ev.preventDefault(); const m = chatMsgs[a.dataset.undo]; if (m.undo) { m.undo(); m.undo = null; save(); } paintChat(); });
@@ -674,6 +674,58 @@ async function sendChat(e) {
   } catch (err) { chatMsgs.pop(); chatMsgs.push({ k: 'e', t: aiErr(err) }); }
   paintChat();
 }
+
+// ---------- voice input (mic next to text fields) ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let micCur = null;
+function micStop() { if (!micCur) return; const c = micCur; micCur = null; try { c.stop(); } catch (e) {} }
+function micDone(btn) { btn.classList.remove('rec'); btn.textContent = '🎤'; }
+function micFill(inp, text, send) {
+  text = (text || '').trim(); if (!text) return toast('ما سمعتش حاجة، جرب تاني');
+  inp.value = inp.value && !send ? inp.value.trim() + ' ' + text : text;
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  if (send && inp.form) { if (inp.form.requestSubmit) inp.form.requestSubmit(); else inp.form.dispatchEvent(new Event('submit', { cancelable: true })); }
+}
+function micErr(c) {
+  const m = { 'not-allowed': 'اسمح للمتصفح يستخدم الميكروفون وجرب تاني', 'service-not-allowed': 'اسمح للمتصفح يستخدم الميكروفون وجرب تاني', 'no-speech': 'ما سمعتش حاجة، جرب تاني', 'network': 'التعرف على الصوت محتاج إنترنت', 'audio-capture': 'مفيش ميكروفون شغال' };
+  toast(m[c] || 'التسجيل ما اشتغلش (' + c + ')');
+}
+function startMic(btn) {
+  if (micCur) { micStop(); return; }
+  const inp = document.querySelector(btn.dataset.mic); if (!inp) return;
+  const send = !!btn.dataset.send;
+  btn.classList.add('rec'); btn.textContent = '⏹';
+  if (SR) {
+    const r = new SR(); r.lang = 'ar-EG'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
+    let got = '';
+    r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join(' '); };
+    r.onerror = e => { if (e.error !== 'aborted') micErr(e.error); got = ''; r._err = true; };
+    r.onend = () => { micCur = null; micDone(btn); if (!r._err) micFill(inp, got, send); };
+    micCur = r;
+    try { r.start(); } catch (e) { micCur = null; micDone(btn); micErr('start'); }
+    return;
+  }
+  // fallback: record audio and transcribe with the user's own Gemini key
+  if (!navigator.mediaDevices || !window.MediaRecorder) { micDone(btn); return toast('المتصفح ده مش بيدعم التسجيل الصوتي. افتح التطبيق من Chrome'); }
+  if (!getKey()) { micDone(btn); return toast('المتصفح ده مفيهوش تعرف على الصوت. افتح من Chrome أو حط مفتاح Gemini'); }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+    const rec = new MediaRecorder(stream), chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop()); micCur = null; btn.textContent = '…';
+      try {
+        const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+        const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+        const r = await gemini([{ inlineData: { mimeType: (rec.mimeType || 'audio/webm').split(';')[0], data: b64 } }, { text: 'Transcribe this speech exactly (Egyptian Arabic or English). Reply JSON: {"text":"..."}' }]);
+        micFill(inp, r.text, send);
+      } catch (e) { toast(aiErr(e)); }
+      micDone(btn);
+    };
+    micCur = rec; rec.start();
+    setTimeout(() => { if (micCur === rec) micStop(); }, 30000);
+  }).catch(() => { micDone(btn); micErr('not-allowed'); });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.mic'); if (b) { e.preventDefault(); startMic(b); } });
 
 // ---------- shell ----------
 const TABS = [['home', 'الرئيسية'], ['food', 'الأكل'], ['work', 'التمرين'], ['weight', 'الوزن'], ['progress', 'التقدم'], ['me', 'أنا']];
