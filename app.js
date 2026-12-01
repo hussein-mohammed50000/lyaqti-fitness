@@ -678,8 +678,42 @@ async function sendChat(e) {
 // ---------- voice input (mic next to text fields) ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let micCur = null;
-function micStop() { if (!micCur) return; const c = micCur; micCur = null; try { c.stop(); } catch (e) {} }
+function micStop() {
+  if (!micCur) return;
+  const c = micCur;
+  if (c.type === 'speech') {
+    c.active = false; c.stopping = true;
+    try { c.rec && c.rec.stop(); } catch (e) { micSpeechEnd(c); }
+  } else { micCur = null; try { c.stop(); } catch (e) {} }
+}
 function micDone(btn) { btn.classList.remove('rec'); btn.textContent = '🎤'; }
+function micSpeechEnd(s) {
+  if (micCur !== s) return;
+  if (s.active && !s.error) {
+    // Some browsers end a recognition session after silence. Restart it without
+    // finishing the user's recording; keep final text across each session.
+    try { micSpeechStart(s); return; } catch (e) { s.error = 'start'; }
+  }
+  micCur = null; micDone(s.btn);
+  if (s.error) micErr(s.error);
+  else micFill(s.inp, s.parts.join(' ').trim(), s.send);
+}
+function micSpeechStart(s) {
+  const r = new SR(); r.lang = 'ar-EG'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = true;
+  r._parts = [];
+  r.onresult = e => {
+    for (let i = e.resultIndex || 0; i < e.results.length; i++) if (e.results[i].isFinal) r._parts[i] = e.results[i][0].transcript.trim();
+  };
+  r.onerror = e => {
+    if (e.error === 'no-speech') return; // silence ends this session on some browsers, then onend restarts it
+    if (e.error !== 'aborted') s.error = e.error;
+  };
+  r.onend = () => {
+    if (!r._finalized) { r._finalized = true; s.parts.push(...r._parts.filter(Boolean)); }
+    micSpeechEnd(s);
+  };
+  s.rec = r; r.start();
+}
 function micFill(inp, text, send) {
   text = (text || '').trim(); if (!text) return toast('ما سمعتش حاجة، جرب تاني');
   inp.value = inp.value && !send ? inp.value.trim() + ' ' + text : text;
@@ -696,13 +730,9 @@ function startMic(btn) {
   const send = !!btn.dataset.send;
   btn.classList.add('rec'); btn.textContent = '⏹';
   if (SR) {
-    const r = new SR(); r.lang = 'ar-EG'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
-    let got = '';
-    r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join(' '); };
-    r.onerror = e => { if (e.error !== 'aborted') micErr(e.error); got = ''; r._err = true; };
-    r.onend = () => { micCur = null; micDone(btn); if (!r._err) micFill(inp, got, send); };
-    micCur = r;
-    try { r.start(); } catch (e) { micCur = null; micDone(btn); micErr('start'); }
+    const s = { type: 'speech', btn, inp, send, active: true, stopping: false, parts: [], rec: null, error: null };
+    micCur = s;
+    try { micSpeechStart(s); } catch (e) { micCur = null; micDone(btn); micErr('start'); }
     return;
   }
   // fallback: record audio and transcribe with the user's own Gemini key
@@ -722,7 +752,6 @@ function startMic(btn) {
       micDone(btn);
     };
     micCur = rec; rec.start();
-    setTimeout(() => { if (micCur === rec) micStop(); }, 30000);
   }).catch(() => { micDone(btn); micErr('not-allowed'); });
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.mic'); if (b) { e.preventDefault(); startMic(b); } });
