@@ -118,11 +118,11 @@ function renderOb() {
   let h = '';
   if (obStep === 0) h = `<div class="logo">${svg('bolt')}</div><h1 style="text-align:center">أهلا بيك في لياقتي</h1>
     <p class="lead" style="text-align:center">هنسأل كام سؤال بسيط عشان نحسبلك السعرات والبروتين على جسمك إنت، مش رقم ثابت.</p>
-    <label class="f">اسمك (اختياري)</label><input id="o_name" value="${esc(ob.name || '')}" placeholder="مثلا: حسين">
+    <label class="f">اسمك (اختياري)</label><input id="o_name" value="${esc(ob.name || '')}" placeholder="مثلا: أحمد">
     <label class="f">النوع</label>${seg('sex', [{ v: 'm', t: 'ذكر' }, { v: 'f', t: 'أنثى' }], ob.sex)}
-    <div class="row"><div><label class="f">السن</label><div class="unit"><input id="o_age" inputmode="numeric" value="${ob.age}" placeholder="25"><span>سنة</span></div></div>
-    <div><label class="f">الطول</label><div class="unit"><input id="o_h" inputmode="decimal" value="${ob.height}" placeholder="170"><span>سم</span></div></div></div>
-    <label class="f">وزنك الحالي</label><div class="unit"><input id="o_w" inputmode="decimal" value="${ob.weight}" placeholder="77"><span>كجم</span></div>`;
+    <div class="row"><div><label class="f">السن</label><div class="unit"><input id="o_age" inputmode="numeric" value="${ob.age}" placeholder="مثلا: 25"><span>سنة</span></div></div>
+    <div><label class="f">الطول</label><div class="unit"><input id="o_h" inputmode="decimal" value="${ob.height}" placeholder="مثلا: 170"><span>سم</span></div></div></div>
+    <label class="f">وزنك الحالي</label><div class="unit"><input id="o_w" inputmode="decimal" value="${ob.weight}" placeholder="مثلا: 70"><span>كجم</span></div>`;
   else if (obStep === 1) h = `<h1>نشاطك اليومي</h1><p class="lead">اختار الأقرب لحياتك الأسبوعية (شغلك + التمرين).</p>
     ${seg('act', Object.entries(ACT).map(([k, a]) => ({ v: k, t: a.t, s: a.s })), ob.act)}
     <label class="f">مستواك في التمرين</label>${seg('level', Object.entries(LEVELS).map(([k, t]) => ({ v: k, t })), ob.level)}`;
@@ -784,4 +784,4 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {}));
   let had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !ob) location.reload(); had = true; });
-}
+                                               }
