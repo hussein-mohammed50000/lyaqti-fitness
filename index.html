@@ -213,6 +213,16 @@ a.go{display:block;color:inherit;text-decoration:none}
 .body .ms .mr.p{fill:#2ee6a6;stroke:#0a1020;stroke-width:.3}
 .body .ms .mr.s{fill:#f0a63c;stroke:#0a1020;stroke-width:.3}
 
+.exsearchwrap{position:relative;margin:6px 0 4px}
+#exSearch{padding:10px 13px;font-size:14px}
+#exSug{display:none;position:absolute;z-index:3;left:0;right:0;top:calc(100% + 6px);background:#0d1728;border:1px solid #2a3b5a;border-radius:14px;padding:6px;max-height:260px;overflow-y:auto;box-shadow:0 12px 30px #00000080}
+#exSug.on{display:block}
+.suglbl{font-size:11px;color:var(--mut);padding:6px 8px 2px;font-weight:700}
+.sugrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--tx);font:inherit;font-size:13.5px;padding:9px 8px;border-radius:10px;text-align:start;cursor:pointer}
+.sugrow:active{background:#16233a}
+.sugrow em{font-style:normal;font-size:11px;color:var(--mut);flex:none}
+.sugempty{font-size:12.5px;color:var(--mut);padding:10px 8px}
+
 </style>
 </head>
 <body>
@@ -926,7 +936,7 @@ function openEx(name) {
       <span class="lvl l${lv}">${LV[lv]}</span><button class="xbtn" data-exclose>✕</button></div>
     <div class="bodrow">${bodySVG('front', m.p, m.s)}${bodySVG('back', m.p, m.s)}</div>
     <div class="legend"><span><i class="dot p"></i> عضلة أساسية</span><span><i class="dot s"></i> عضلات مساعدة</span></div>
-    <div class="chips">${m.p.map(id => RMAP[id] ? `<button class="chipm p" data-jump="${id}">${RMAP[id].n}</button>` : '').join('')}${m.s.map(id => RMAP[id] ? `<button class="chipm s" data-jump="${id}">${RMAP[id].n}</button>` : '').join('')}</div>
+    <div class="exsearchwrap"><input id="exSearch" placeholder="دوّر على جزء أو تمرين…" autocomplete="off"><div id="exSug"></div></div>
     <div class="exmeta" style="margin-top:10px">${sr} · ${eq}</div>
     <div class="extip">${tip}</div>
     <div class="exacts">${GD[name] ? `<button class="mini" data-guide="${esc(name)}">شرح كامل</button>` : ''}<a class="mini" href="${yt}" target="_blank" rel="noopener">▶ فيديو</a><button class="mini add" data-add="${esc(name)}">سجل سيت</button></div>
@@ -935,10 +945,22 @@ function openEx(name) {
   el.onclick = e => { if (e.target === el) el.classList.remove('on'); };
   el.querySelector('[data-exclose]').onclick = () => el.classList.remove('on');
   el.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => openGuide(b.dataset.guide));
-  el.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => {
-    el.classList.remove('on'); tab = 'muscles'; exMode = 'map'; selR = b.dataset.jump; selLvl = -1; render();
-    setTimeout(() => { const s = document.querySelector('#mSheet'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 90);
-  });
+  const inp = el.querySelector('#exSearch'), sug = el.querySelector('#exSug');
+  const jumpTo = id => { el.classList.remove('on'); tab = 'muscles'; exMode = 'map'; selR = id; selLvl = -1; render(); setTimeout(() => { const s = document.querySelector('#mSheet'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 90); };
+  inp.oninput = () => {
+    const q = inp.value.trim();
+    if (!q) { sug.innerHTML = ''; sug.classList.remove('on'); return; }
+    const parts = REGIONS.filter(r => r.n.includes(q) || r.g.includes(q)).slice(0, 5);
+    const exs = Object.keys(EXDB).filter(n => n.includes(q)).slice(0, 6);
+    let h = '';
+    if (parts.length) h += '<div class="suglbl">أجزاء العضلات</div>' + parts.map(r => `<button class="sugrow" data-part="${r.id}"><span>${r.n}</span><em>${r.g}</em></button>`).join('');
+    if (exs.length) h += '<div class="suglbl">تمارين</div>' + exs.map(n => `<button class="sugrow" data-exname="${esc(n)}"><span>${esc(n)}</span><em>${LV[EXDB[n][0]]}</em></button>`).join('');
+    if (!h) h = '<div class="sugempty">مفيش نتايج</div>';
+    sug.innerHTML = h; sug.classList.add('on');
+    sug.querySelectorAll('[data-part]').forEach(b => b.onclick = () => jumpTo(b.dataset.part));
+    sug.querySelectorAll('[data-exname]').forEach(b => b.onclick = () => openEx(b.dataset.exname));
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter') { const f = sug.querySelector('[data-exname]') || sug.querySelector('[data-part]'); if (f) f.click(); } };
   el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { el.classList.remove('on'); const f = document.querySelector('#exForm'); if (f) { f.exercise.value = b.dataset.add; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => f.kg.focus(), 300); } });
 }
 
