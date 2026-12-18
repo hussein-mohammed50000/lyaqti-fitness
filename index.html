@@ -223,6 +223,42 @@ a.go{display:block;color:inherit;text-decoration:none}
 .sugrow em{font-style:normal;font-size:11px;color:var(--mut);flex:none}
 .sugempty{font-size:12.5px;color:var(--mut);padding:10px 8px}
 
+/* ---------- exercise log + last time ---------- */
+.logbox{margin-top:14px;border-top:1px solid #ffffff14;padding-top:12px}
+.logbox .lbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.logbox .lbh b{font-size:14.5px}
+.lastbox{background:#0b1526;border:1px solid #22314d;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.lastbox .lbtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lastbox .lbtop b{font-size:14px;color:#8ef2d8}
+.lastbox .lbd{font-size:12px;color:var(--mut)}
+.lastbox .lbmeta{font-size:12px;color:#c3cfe6;margin-top:4px}
+.lastbox.empty{border-style:dashed}
+.lbchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.lbchip{font-size:12px;background:#132238;border:1px solid #26395a;border-radius:999px;padding:3px 9px;color:#dbe6fb;white-space:nowrap}
+.lbchip a{color:#f87171;text-decoration:none;margin-inline-start:5px;font-weight:700}
+.quickrow{display:flex;gap:8px;align-items:stretch}
+.quickrow input{flex:1;min-width:0;padding:11px;font-size:15px}
+.quickrow .btn{width:auto;flex:none;padding:11px 16px;margin:0;font-size:14.5px}
+.exlast{font-size:11.5px;color:var(--mut);margin-top:5px}
+
+/* ---------- rest timer ---------- */
+#restbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:540px;z-index:27;background:linear-gradient(180deg,#15263f,#0d1729);border:1px solid #2b4a6b;border-radius:18px;padding:9px 13px 11px;box-shadow:0 14px 34px #000000aa}
+#restbar .rbtop{display:flex;align-items:center;gap:8px}
+#restbar .rbl{font-size:12.5px;color:#8ef2d8;font-weight:700;flex:1}
+#restbar .rbchips{display:flex;gap:5px}
+#restbar .rbchips button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;background:#0a1220;color:#cdd8ef;border:1px solid var(--line);cursor:pointer}
+#restbar .rbchips button.on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#04241c;border-color:transparent;font-weight:800}
+#restbar .rbx{background:#1a2740;border:0;color:#fff;width:28px;height:28px;border-radius:9px;font-size:13px;flex:none}
+#restbar .rbtime{font-size:34px;font-weight:800;text-align:center;letter-spacing:1px;line-height:1.15;margin-top:1px;font-variant-numeric:tabular-nums;direction:ltr}
+#restbar .rbsub{text-align:center;font-size:11.5px;color:var(--mut);margin-top:1px}
+#restbar .rbtime,#restbar .rbsub,#restbar .rbl{pointer-events:none}
+#restbar .rbchips{position:relative;z-index:2}
+#restbar .rbchips button{min-width:38px;min-height:30px}
+body.resting .toast{bottom:200px}
+body.resting main{padding-bottom:250px}
+body.resting #exov{padding-bottom:135px}
+
 </style>
 </head>
 <body>
@@ -233,7 +269,7 @@ a.go{display:block;color:inherit;text-decoration:none}
 'use strict';
 // ---------- storage (same key as v1 so old data is kept) ----------
 const KEY = 'fit.v1';
-const defaults = () => ({ settings: { kcal: 2650, protein: 130 }, profile: null, meals: [], weights: [], workouts: [], split: { id: 'ppl', idx: 0 } });
+const defaults = () => ({ settings: { kcal: 2650, protein: 130 }, profile: null, meals: [], weights: [], workouts: [], split: { id: 'ppl', idx: 0 }, rest: { dur: 90, endAt: 0 } });
 let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = defaults(); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -808,6 +844,161 @@ function ring(frac, over) {
 }
 function lastBefore(ex, d) { return S.workouts.filter(w => w.exercise === ex && w.date < d).sort((a, b) => b.date.localeCompare(a.date))[0]; }
 
+// ---------- exercise history: last time, sets, reps ----------
+const LTR = t => '\u2066' + t + '\u2069';
+const setsWord = n => n === 1 ? 'مجموعة' : n === 2 ? 'مجموعتين' : (n >= 3 && n <= 10) ? 'مجموعات' : 'مجموعة';
+const volOf = sets => sets.reduce((a, s) => a + (s.kg || 0) * (s.reps || 0), 0);
+function exHist(name) {
+  return S.workouts.filter(w => w.exercise === name && w.sets && w.sets.length).sort((a, b) => b.date.localeCompare(a.date));
+}
+function lastSess(name) { const h = exHist(name); return h.length ? h[0] : null; }
+function daysAgo(d) {
+  const n = Math.round((parse(today()).getTime() - parse(d).getTime()) / 86400000);
+  if (n <= 0) return 'النهاردة';
+  if (n === 1) return 'إمبارح';
+  if (n === 2) return 'من يومين';
+  if (n <= 10) return 'من ' + ar(n) + ' أيام';
+  return 'من ' + ar(n) + ' يوم';
+}
+function bestSet(sets) {
+  const b = sets.slice().sort((x, y) => (y.kg * y.reps) - (x.kg * x.reps))[0];
+  return b ? b.kg + '×' + b.reps : '—';
+}
+function lastHTML(name) {
+  const w = lastSess(name);
+  if (!w) return `<div class="lastbox empty"><div class="lbtop"><b>آخر مرة</b><span class="lbd">لسه ما سجلتوش</span></div>
+    <div class="lbmeta">أول مجموعة تسجلها هنا هتبقى بدايتك — وبعدها هتشوف آخر مرة كل ما تفتح التمرين.</div></div>`;
+  const n = w.sets.length;
+  return `<div class="lastbox"><div class="lbtop"><b>آخر مرة</b><span class="lbd">${fmtDate(w.date)} · ${daysAgo(w.date)}</span></div>
+    <div class="lbmeta">${ar(n)} ${setsWord(n)} · أقوى مجموعة <span class="num">${bestSet(w.sets)}</span> · حجم ${ar(Math.round(volOf(w.sets)))} كجم</div>
+    <div class="lbchips">${w.sets.map((s, i) => `<span class="lbchip">${ar(i + 1)}. <span class="num">${s.kg}×${s.reps}</span></span>`).join('')}</div></div>`;
+}
+function lastLine(name) {
+  const w = lastSess(name);
+  if (!w) return 'لسه ما سجلتوش';
+  const n = w.sets.length;
+  return 'آخر مرة ' + daysAgo(w.date) + ' · ' + ar(n) + ' ' + setsWord(n) + ' · ' + bestSet(w.sets);
+}
+function todayWorkout(name) { return S.workouts.find(w => w.date === today() && w.exercise === name); }
+function addSet(name, kg, reps, d) {
+  d = d || today();
+  let w = S.workouts.find(x => x.date === d && x.exercise === name);
+  if (!w) { w = { id: uid(), date: d, exercise: name, sets: [] }; S.workouts.push(w); }
+  w.sets.push({ kg: kg, reps: reps }); save(); return w;
+}
+function todayLine(name) {
+  const w = todayWorkout(name);
+  if (!w || !w.sets.length) return '<div class="mut" style="margin-top:8px">لسه ما سجلتش حاجة النهاردة</div>';
+  return `<div class="lbmeta" style="margin-top:8px">النهاردة: ${ar(w.sets.length)} ${setsWord(w.sets.length)} · حجم ${ar(Math.round(volOf(w.sets)))} كجم</div>
+    <div class="lbchips">${w.sets.map((s, i) => `<span class="lbchip"><span class="num">${s.kg}×${s.reps}</span><a href="#" data-exdelset="${i}">✕</a></span>`).join('')}</div>`;
+}
+
+// ---------- rest timer ----------
+const REST = { iv: 0, wake: null, ack: true, spoke: false, doneUntil: 0 };
+const restOn = () => !!(S.rest && S.rest.endAt && S.rest.endAt > Date.now());
+const restDur = () => (S.rest && S.rest.dur) || 90;
+const fmtLeft = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+function say(t) {
+  try {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-EG'; u.rate = 1.05;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function beep() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const ac = beep.ac || (beep.ac = new C());
+    if (ac.state === 'suspended') ac.resume();
+    const t0 = ac.currentTime;
+    [880, 1180].forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + i * 0.22);
+      g.gain.exponentialRampToValueAtTime(0.3, t0 + i * 0.22 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.22 + 0.2);
+      o.connect(g).connect(ac.destination); o.start(t0 + i * 0.22); o.stop(t0 + i * 0.22 + 0.22);
+    });
+  } catch (e) {}
+}
+function notifyRest() {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!navigator.serviceWorker || !navigator.serviceWorker.ready) return;
+    navigator.serviceWorker.ready.then(r => r.showNotification('خلصت الراحة 💪', {
+      body: 'ابدأ المجموعة اللي بعدها', tag: 'rest-done', icon: '14-icon-192.png', badge: '14-icon-192.png',
+      vibrate: [350, 120, 350, 120, 500], renotify: true
+    })).catch(() => {});
+  } catch (e) {}
+}
+async function restWake(on) {
+  try {
+    if (on) {
+      if ('wakeLock' in navigator && !REST.wake) {
+        REST.wake = await navigator.wakeLock.request('screen');
+        REST.wake.addEventListener('release', () => { REST.wake = null; });
+      }
+    } else if (REST.wake) { const w = REST.wake; REST.wake = null; await w.release(); }
+  } catch (e) {}
+}
+function restStart(sec) {
+  if (!S.rest) S.rest = { dur: 90, endAt: 0 };
+  if (sec) S.rest.dur = +sec;
+  S.rest.endAt = Date.now() + restDur() * 1000;
+  REST.ack = false; REST.spoke = false; REST.doneUntil = 0;
+  save(); restPaint(); restTick(); restWake(true);
+  if ('Notification' in window && Notification.permission === 'default') {
+    try {
+      Notification.requestPermission().then(p => { if (p === 'granted') toast('هنبهك لما الراحة تخلص حتى لو الشاشة مقفولة'); }).catch(() => {});
+    } catch (e) {}
+  }
+}
+function restStop() {
+  if (S.rest) S.rest.endAt = 0;
+  REST.doneUntil = 0; save(); restWake(false);
+  clearInterval(REST.iv); REST.iv = 0; restPaint();
+}
+function restDone() {
+  const first = !REST.ack;
+  REST.ack = true;
+  if (S.rest) S.rest.endAt = 0;
+  save(); clearInterval(REST.iv); REST.iv = 0; restWake(false);
+  REST.doneUntil = Date.now() + 9000;
+  restPaint();
+  if (first) {
+    vib([350, 120, 350, 120, 500]); beep();
+    if (document.hidden) notifyRest(); else { say('خلصت'); REST.spoke = true; }
+  }
+  setTimeout(() => { if (!restOn() && REST.doneUntil && Date.now() >= REST.doneUntil) { REST.doneUntil = 0; restPaint(); } }, 9300);
+}
+function paintTime(left) { const t = document.getElementById('rbTime'); if (t) t.textContent = fmtLeft(left); }
+function restPaint() {
+  let el = document.getElementById('restbar');
+  const running = restOn();
+  const done = !running && REST.doneUntil && Date.now() < REST.doneUntil;
+  if (!running && !done) { if (el) el.remove(); document.body.classList.remove('resting'); return; }
+  document.body.classList.add('resting');
+  if (!el) { el = document.createElement('div'); el.id = 'restbar'; document.body.appendChild(el); }
+  const st = (running ? 'run' : 'done') + '|' + restDur();
+  if (el.dataset.st === st) { if (running) paintTime(Math.ceil((S.rest.endAt - Date.now()) / 1000)); return; }
+  el.dataset.st = st;
+  const chips = [60, 90, 120].map(s => `<button data-rdur="${s}" class="${s === restDur() ? 'on' : ''}">${s}</button>`).join('');
+  el.innerHTML = `<div class="rbtop"><span class="rbl">${running ? 'راحة' : 'خلصت الراحة'}</span><div class="rbchips">${chips}</div><button class="rbx" data-rstop>✕</button></div>
+    <div class="rbtime" id="rbTime">${running ? fmtLeft(Math.ceil((S.rest.endAt - Date.now()) / 1000)) : 'خلصت ✓'}</div>
+    <div class="rbsub">${running ? 'لما يخلص هقولك «خلصت» بصوت واهتزاز' : 'يلا المجموعة اللي بعدها'}</div>`;
+}
+function restTick() {
+  if (!restOn()) { clearInterval(REST.iv); REST.iv = 0; if (S.rest && S.rest.endAt) restDone(); return; }
+  restPaint();
+  if (!REST.iv) REST.iv = setInterval(restTick, 500);
+}
+function restResume() {
+  if (!S.rest || !S.rest.endAt) return;
+  if (S.rest.endAt < Date.now() - 300000) { S.rest.endAt = 0; save(); return; }
+  REST.ack = false; REST.spoke = false; restPaint(); restTick(); restWake(true);
+}
+
 // ---------- shell state ----------
 let tab = 'home', day = today(), editId = null;
 let selR = null, bodyView = 'front', selLvl = -1, exMode = 'map', exQ = '';
@@ -855,6 +1046,7 @@ function exCard(n) {
     <div class="exrow"><b>${esc(n)}</b><span class="lvl l${l}">${LV[l]}</span></div>
     <div class="exmeta">${sr} · ${eq}</div>
     <div class="extip">${tip}</div>
+    <div class="exlast">${lastLine(n)}</div>
     <div class="exacts"><button class="mini" data-exopen="${esc(n)}">🗺 العضلات</button>${GD[n] ? `<button class="mini" data-guide="${esc(n)}">شرح كامل</button>` : ''}<a class="mini" href="${yt}" target="_blank" rel="noopener">▶ فيديو</a><button class="mini add" data-add="${esc(n)}">سجل سيت</button></div>
   </div>`;
 }
@@ -902,8 +1094,8 @@ function logHTML(td, setsToday) {
       <button class="btn">أضف سيت</button></form>
     ${S.workouts.filter(w => w.date === td).map(w => {
       const prev = lastBefore(w.exercise, td);
-      return `<div class="ex"><b>${esc(w.exercise)}</b>${GD[w.exercise] ? `<button type="button" class="exg" data-guide="${esc(w.exercise)}">شرح</button>` : ''}${w.sets.map((s, i) => `<span class="chip">${s.kg}×${s.reps}<a href="#" data-delset="${w.id}:${i}">✕</a></span>`).join('')}
-        <div class="mut">${prev ? 'آخر مرة (' + fmtDate(prev.date) + '): ' + prev.sets.map(s => s.kg + '×' + s.reps).join(' ، ') : 'أول مرة'}</div></div>`;
+      return `<div class="ex"><b>${esc(w.exercise)}</b>${GD[w.exercise] ? `<button type="button" class="exg" data-guide="${esc(w.exercise)}">شرح</button>` : ''}${w.sets.map((s, i) => `<span class="chip"><span class="num">${s.kg}×${s.reps}</span><a href="#" data-delset="${w.id}:${i}">✕</a></span>`).join('')}
+        <div class="mut">${prev ? 'آخر مرة (' + fmtDate(prev.date) + ' · ' + daysAgo(prev.date) + '): ' + ar(prev.sets.length) + ' ' + setsWord(prev.sets.length) + ' — ' + prev.sets.map(s => LTR(s.kg + '×' + s.reps)).join(' ، ') : 'أول مرة'}</div></div>`;
     }).join('') || '<div class="mut" style="margin-top:8px">لسه ما سجلتش تمرين النهاردة.</div>'}`;
 }
 
@@ -929,6 +1121,9 @@ function openEx(name) {
   const m = EXMUS[name] || { p: [], s: [] };
   const lv = EXDB[name] ? EXDB[name][0] : 0, sr = EXDB[name] ? EXDB[name][1] : '', eq = EXDB[name] ? EXDB[name][2] : '', tip = EXDB[name] ? EXDB[name][3] : '';
   const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' شرح التمرين');
+  const tw = todayWorkout(name), lw = lastSess(name);
+  const ps = (tw && tw.sets.length) ? tw.sets[tw.sets.length - 1] : (lw && lw.sets.length ? lw.sets[lw.sets.length - 1] : null);
+  const pre = { kg: ps ? ps.kg : '', reps: ps ? ps.reps : '' };
   let el = document.querySelector('#exov');
   if (!el) { el = document.createElement('div'); el.id = 'exov'; document.body.appendChild(el); }
   el.innerHTML = `<div class="exovin">
@@ -939,12 +1134,43 @@ function openEx(name) {
     <div class="exsearchwrap"><input id="exSearch" placeholder="دوّر على جزء أو تمرين…" autocomplete="off"><div id="exSug"></div></div>
     <div class="exmeta" style="margin-top:10px">${sr} · ${eq}</div>
     <div class="extip">${tip}</div>
-    <div class="exacts">${GD[name] ? `<button class="mini" data-guide="${esc(name)}">شرح كامل</button>` : ''}<a class="mini" href="${yt}" target="_blank" rel="noopener">▶ فيديو</a><button class="mini add" data-add="${esc(name)}">سجل سيت</button></div>
+    <div class="exacts">${GD[name] ? `<button class="mini" data-guide="${esc(name)}">شرح كامل</button>` : ''}<a class="mini" href="${yt}" target="_blank" rel="noopener">▶ فيديو</a></div>
+    <div class="logbox">
+      <div class="lbh"><b>سجل التمرين</b><span class="mut">الوزن × العدات</span></div>
+      ${lastHTML(name)}
+      <form id="exQuick"><div class="quickrow">
+        <input name="kg" inputmode="decimal" placeholder="الوزن كجم" value="${pre.kg}">
+        <input name="reps" inputmode="numeric" placeholder="العدات" value="${pre.reps}">
+        <button class="btn" type="submit">+ مجموعة</button>
+      </div></form>
+      <div id="exTodayWrap">${todayLine(name)}</div>
+    </div>
   </div>`;
   el.classList.add('on'); el.scrollTop = 0;
   el.onclick = e => { if (e.target === el) el.classList.remove('on'); };
   el.querySelector('[data-exclose]').onclick = () => el.classList.remove('on');
   el.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => openGuide(b.dataset.guide));
+  const quick = el.querySelector('#exQuick');
+  const bindToday = () => {
+    el.querySelectorAll('[data-exdelset]').forEach(a => a.onclick = ev => {
+      ev.preventDefault();
+      const w = todayWorkout(name); if (!w) return;
+      w.sets.splice(+a.dataset.exdelset, 1);
+      if (!w.sets.length) S.workouts = S.workouts.filter(x => x.id !== w.id);
+      save(); el.querySelector('#exTodayWrap').innerHTML = todayLine(name); bindToday();
+    });
+  };
+  bindToday();
+  if (quick) quick.onsubmit = ev => {
+    ev.preventDefault();
+    const kg = num(quick.kg.value), reps = parseInt(quick.reps.value, 10);
+    if (!isFinite(kg) || !(reps > 0)) return toast('اكتب الوزن والعدات بالأرقام');
+    addSet(name, kg, reps);
+    quick.kg.value = kg; quick.reps.value = reps;
+    el.querySelector('#exTodayWrap').innerHTML = todayLine(name); bindToday();
+    vib(25); restStart();
+    setTimeout(() => { const f = el.querySelector('#exQuick'); if (!f) return; const r = f.getBoundingClientRect(), er = el.getBoundingClientRect(); el.scrollTop += (r.top - er.top) - 80; }, 120);
+  };
   const inp = el.querySelector('#exSearch'), sug = el.querySelector('#exSug');
   const jumpTo = id => { el.classList.remove('on'); tab = 'muscles'; exMode = 'map'; selR = id; selLvl = -1; render(); setTimeout(() => { const s = document.querySelector('#mSheet'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 90); };
   inp.oninput = () => {
@@ -1092,10 +1318,9 @@ function bindWork() {
     e.preventDefault(); const f = e.target, kg = num(f.kg.value), reps = parseInt(f.reps.value, 10);
     if (!isFinite(kg) || !(reps > 0)) return toast('اكتب الوزن والعدات بالأرقام');
     const name = f.exercise.value.trim(); if (!name) return;
-    const d = today();
-    let w = S.workouts.find(x => x.date === d && x.exercise === name);
-    if (!w) { w = { id: uid(), date: d, exercise: name, sets: [] }; S.workouts.push(w); }
-    w.sets.push({ kg, reps }); save(); toast('اتسجل: ' + name + ' ' + kg + '×' + reps);
+    addSet(name, kg, reps);
+    toast('اتسجل: ' + name + ' ' + LTR(kg + '×' + reps));
+    vib(25); restStart();
     render();
   };
   document.querySelectorAll('[data-delset]').forEach(a => a.onclick = ev => {
@@ -1521,6 +1746,19 @@ async function render() {
 }
 if (S.profile) showShell();
 render();
+restResume();
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (!t || !t.closest || !t.closest('#restbar')) return;
+  const chip = t.closest('[data-rdur]');
+  if (chip) { e.preventDefault(); restStart(+chip.dataset.rdur); vib(15); return; }
+  if (t.closest('[data-rstop]')) { e.preventDefault(); restStop(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (restOn()) { restWake(true); restTick(); }
+  else if (REST.doneUntil && Date.now() < REST.doneUntil && !REST.spoke) { REST.spoke = true; vib([300, 100, 300]); say('خلصت'); }
+});
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {}));
   let had = !!navigator.serviceWorker.controller;
