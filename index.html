@@ -855,8 +855,10 @@ const LTR = t => '\u2066' + t + '\u2069';
 const LB = 2.2046226218;
 const unit = () => (S.unit === 'lb' ? 'lb' : 'kg');
 const unitLbl = () => unit() === 'lb' ? 'باوند' : 'كجم';
-const toDisp = kg => Math.round((unit() === 'lb' ? (kg || 0) * LB : (kg || 0)) * 10) / 10;
-const toKg = v => Math.round((unit() === 'lb' ? v / LB : v) * 100) / 100;
+const kgFrom = (v, u) => Math.round((u === 'lb' ? v / LB : v) * 100) / 100;   // ← the only conversion into kg
+const dispFrom = (kg, u) => Math.round((u === 'lb' ? (kg || 0) * LB : (kg || 0)) * 10) / 10;
+const toDisp = kg => dispFrom(kg, unit());
+const toKg = v => kgFrom(v, unit());
 const wStr = (kg, reps) => toDisp(kg) + '×' + reps;
 const volDisp = sets => Math.round(unit() === 'lb' ? volOf(sets) * LB : volOf(sets));
 const unitSwitch = () => `<div class="unitseg">${['kg', 'lb'].map(u => `<button type="button" data-unit="${u}" class="${unit() === u ? 'on' : ''}">${u}</button>`).join('')}</div>`;
@@ -1601,16 +1603,16 @@ function ctxText() {
   return `Today's date: ${today()}. Selected day in the app: ${day}. Daily targets: ${T.kcal} kcal, protein ${T.protein} g, carbs ${T.carbs} g, fat ${T.fat} g. Latest weight: ${curWeight()} kg.
 Meals on the selected day: ${JSON.stringify(ms.map(m => ({ id: m.id, name: m.name, kcal: m.kcal, p: m.p, c: m.c, f: m.f, type: m.type })))}
 Workouts on the selected day: ${JSON.stringify(ws.map(w => ({ id: w.id, exercise: w.exercise, sets: w.sets.map(s => ({ kg: toDisp(s.kg), reps: s.reps })) })))}
-Weight unit the user works in: ${unitLbl()} (${unit()}). All weights the user says are in this unit; write that same number in the action.`;
+Default weight unit in the app: ${unit()} (${unitLbl()}). Use it only when the user does not name a unit; if the user says the unit explicitly (كيلو/كجم/kg or باوند/lb/رطل), that named unit wins and goes in the action's \"unit\" field.`;
 }
 const CHAT_SYS = `You are the assistant inside a personal Arabic fitness tracking app. The user writes in Egyptian Arabic. Reply ONLY with JSON: {"reply":"short friendly Egyptian Arabic answer","actions":[...]}.
 Allowed actions (use only what the user clearly asked for; if details are missing, ask in reply and return no actions):
 {"type":"add_meal","name":str,"kcal":num,"p":num,"c":num,"f":num,"meal_type":"فطار|غداء|عشا|سناك","date":"YYYY-MM-DD optional"}  (estimate macros yourself if the user gave only a food; say they are approximate)
-{"type":"add_set","exercise":str,"kg":num,"reps":int,"date":"YYYY-MM-DD optional"}
+{"type":"add_set","exercise":str,"kg":num,"reps":int,"unit":"kg|lb (optional, only if the user named a unit)","date":"YYYY-MM-DD optional"}
 {"type":"add_weight","kg":num,"date":"YYYY-MM-DD optional"}
 {"type":"delete_meal","id":"meal id from context"}
 {"type":"delete_workout","id":"workout id from context"}
-Never invent ids. Weights the user gives are in the unit named in the context (kg or lb): put the same number in "kg" of add_set. You can answer questions about the day's totals from the context. Keep replies under 3 sentences.`;
+Never invent ids. For add_set put the number the user said in "kg" and, if they named a unit (كيلو/كجم/kg or باوند/lb/رطل), set "unit" to kg or lb. Leave "unit" out when they named none: the app then uses its own selected unit. You can answer questions about the day's totals from the context. Keep replies under 3 sentences.`;
 function applyAction(a) {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : day;
   if (a.type === 'add_meal') {
@@ -1619,12 +1621,15 @@ function applyAction(a) {
     return { text: `أضفت وجبة: ${m.name} (${Math.round(m.kcal)} سعر، ب ${r1(m.p)} ك ${r1(m.c)} د ${r1(m.f)}) - تقريبي`, undo: () => { S.meals = S.meals.filter(x => x.id !== m.id); } };
   }
   if (a.type === 'add_set') {
-    const kg = toKg(num(a.kg)), reps = parseInt(a.reps, 10), name = String(a.exercise || '').trim();
-    if (!name || !isFinite(kg) || !(reps > 0)) return { text: 'ما قدرتش أضيف السيت: بيانات ناقصة' };
+    const raw = num(a.kg), reps = parseInt(a.reps, 10), name = String(a.exercise || '').trim();
+    const spoken = (a.unit === 'lb' || a.unit === 'kg') ? a.unit : unit();   // named unit wins, app unit is only the default
+    const kg = kgFrom(raw, spoken);
+    if (!name || !isFinite(raw) || !(reps > 0)) return { text: 'ما قدرتش أضيف السيت: بيانات ناقصة' };
     let w = S.workouts.find(x => x.date === d && x.exercise === name), made = false;
     if (!w) { w = { id: uid(), date: d, exercise: name, sets: [] }; S.workouts.push(w); made = true; }
     w.sets.push({ kg, reps }); save();
-    return { text: `أضفت سيت: ${name} ${wStr(kg, reps)}`, undo: () => { w.sets.pop(); if (!w.sets.length) S.workouts = S.workouts.filter(x => x !== w); } };
+    const note = spoken !== unit() ? ` (${raw} ${spoken === 'lb' ? 'باوند' : 'كجم'})` : '';
+    return { text: `أضفت سيت: ${name} ${wStr(kg, reps)}${note}`, undo: () => { w.sets.pop(); if (!w.sets.length) S.workouts = S.workouts.filter(x => x !== w); } };
   }
   if (a.type === 'add_weight') {
     const kg = num(a.kg); if (!(kg > 20 && kg < 400)) return { text: 'وزن غير صحيح' };
