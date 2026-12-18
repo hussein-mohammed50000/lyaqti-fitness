@@ -227,6 +227,10 @@ a.go{display:block;color:inherit;text-decoration:none}
 .logbox{margin-top:14px;border-top:1px solid #ffffff14;padding-top:12px}
 .logbox .lbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
 .logbox .lbh b{font-size:14.5px}
+.logtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.unitseg{display:inline-flex;background:#0a1220;border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px;flex:none}
+.unitseg button{font:inherit;font-size:11.5px;font-weight:700;padding:3px 9px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer;line-height:1.25}
+.unitseg button.on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#04241c}
 .lastbox{background:#0b1526;border:1px solid #22314d;border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .lastbox .lbtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .lastbox .lbtop b{font-size:14px;color:#8ef2d8}
@@ -269,7 +273,7 @@ body.resting #exov{padding-bottom:135px}
 'use strict';
 // ---------- storage (same key as v1 so old data is kept) ----------
 const KEY = 'fit.v1';
-const defaults = () => ({ settings: { kcal: 2650, protein: 130 }, profile: null, meals: [], weights: [], workouts: [], split: { id: 'ppl', idx: 0 }, rest: { dur: 90, endAt: 0 } });
+const defaults = () => ({ settings: { kcal: 2650, protein: 130 }, profile: null, meals: [], weights: [], workouts: [], split: { id: 'ppl', idx: 0 }, rest: { dur: 90, endAt: 0 }, unit: 'kg' });
 let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = defaults(); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -846,6 +850,29 @@ function lastBefore(ex, d) { return S.workouts.filter(w => w.exercise === ex && 
 
 // ---------- exercise history: last time, sets, reps ----------
 const LTR = t => '\u2066' + t + '\u2069';
+// ---------- weight unit (kg / lb) — always stored in kg ----------
+const LB = 2.2046226218;
+const unit = () => (S.unit === 'lb' ? 'lb' : 'kg');
+const unitLbl = () => unit() === 'lb' ? 'باوند' : 'كجم';
+const toDisp = kg => Math.round((unit() === 'lb' ? (kg || 0) * LB : (kg || 0)) * 10) / 10;
+const toKg = v => Math.round((unit() === 'lb' ? v / LB : v) * 100) / 100;
+const wStr = (kg, reps) => toDisp(kg) + '×' + reps;
+const volDisp = sets => Math.round(unit() === 'lb' ? volOf(sets) * LB : volOf(sets));
+const unitSwitch = () => `<div class="unitseg">${['kg', 'lb'].map(u => `<button type="button" data-unit="${u}" class="${unit() === u ? 'on' : ''}">${u}</button>`).join('')}</div>`;
+function setUnit(u) {
+  u = u === 'lb' ? 'lb' : 'kg';
+  if (S.unit === u) return;
+  S.unit = u; save();
+  const exo = document.querySelector('#exov.on');
+  if (exo) {
+    const nmEl = exo.querySelector('.mname'), qEl = exo.querySelector('#exQuick');
+    const cur = qEl ? qEl.kg.value : '';
+    if (nmEl) openEx(nmEl.textContent);
+    const q2 = document.querySelector('#exQuick'), v = parseFloat(cur);
+    if (q2 && isFinite(v)) q2.kg.value = u === 'lb' ? Math.round(v * LB * 10) / 10 : Math.round(v / LB * 10) / 10;
+  } else render();
+  toast('الوزن بقى ' + (u === 'lb' ? 'باوند' : 'كيلو'));
+}
 const setsWord = n => n === 1 ? 'مجموعة' : n === 2 ? 'مجموعتين' : (n >= 3 && n <= 10) ? 'مجموعات' : 'مجموعة';
 const volOf = sets => sets.reduce((a, s) => a + (s.kg || 0) * (s.reps || 0), 0);
 function exHist(name) {
@@ -862,7 +889,7 @@ function daysAgo(d) {
 }
 function bestSet(sets) {
   const b = sets.slice().sort((x, y) => (y.kg * y.reps) - (x.kg * x.reps))[0];
-  return b ? b.kg + '×' + b.reps : '—';
+  return b ? wStr(b.kg, b.reps) : '—';
 }
 function lastHTML(name) {
   const w = lastSess(name);
@@ -870,8 +897,8 @@ function lastHTML(name) {
     <div class="lbmeta">أول مجموعة تسجلها هنا هتبقى بدايتك — وبعدها هتشوف آخر مرة كل ما تفتح التمرين.</div></div>`;
   const n = w.sets.length;
   return `<div class="lastbox"><div class="lbtop"><b>آخر مرة</b><span class="lbd">${fmtDate(w.date)} · ${daysAgo(w.date)}</span></div>
-    <div class="lbmeta">${ar(n)} ${setsWord(n)} · أقوى مجموعة <span class="num">${bestSet(w.sets)}</span> · حجم ${ar(Math.round(volOf(w.sets)))} كجم</div>
-    <div class="lbchips">${w.sets.map((s, i) => `<span class="lbchip">${ar(i + 1)}. <span class="num">${s.kg}×${s.reps}</span></span>`).join('')}</div></div>`;
+    <div class="lbmeta">${ar(n)} ${setsWord(n)} · أقوى مجموعة <span class="num">${bestSet(w.sets)}</span> · حجم ${ar(volDisp(w.sets))} ${unitLbl()}</div>
+    <div class="lbchips">${w.sets.map((s, i) => `<span class="lbchip">${ar(i + 1)}. <span class="num">${wStr(s.kg, s.reps)}</span></span>`).join('')}</div></div>`;
 }
 function lastLine(name) {
   const w = lastSess(name);
@@ -889,8 +916,8 @@ function addSet(name, kg, reps, d) {
 function todayLine(name) {
   const w = todayWorkout(name);
   if (!w || !w.sets.length) return '<div class="mut" style="margin-top:8px">لسه ما سجلتش حاجة النهاردة</div>';
-  return `<div class="lbmeta" style="margin-top:8px">النهاردة: ${ar(w.sets.length)} ${setsWord(w.sets.length)} · حجم ${ar(Math.round(volOf(w.sets)))} كجم</div>
-    <div class="lbchips">${w.sets.map((s, i) => `<span class="lbchip"><span class="num">${s.kg}×${s.reps}</span><a href="#" data-exdelset="${i}">✕</a></span>`).join('')}</div>`;
+  return `<div class="lbmeta" style="margin-top:8px">النهاردة: ${ar(w.sets.length)} ${setsWord(w.sets.length)} · حجم ${ar(volDisp(w.sets))} ${unitLbl()}</div>
+    <div class="lbchips">${w.sets.map((s, i) => `<span class="lbchip"><span class="num">${wStr(s.kg, s.reps)}</span><a href="#" data-exdelset="${i}">✕</a></span>`).join('')}</div>`;
 }
 
 // ---------- rest timer ----------
@@ -1087,15 +1114,15 @@ function viewMuscles() {
 }
 
 function logHTML(td, setsToday) {
-  return `<div class="mut" style="margin-bottom:8px">${ar(setsToday)} سيت النهاردة · اكتب التمرين والوزن والعدات</div>
+  return `<div class="logtop"><div class="mut">${ar(setsToday)} سيت النهاردة · اكتب التمرين والوزن والعدات</div>${unitSwitch()}</div>
     <form id="exForm"><div class="row"><input name="exercise" list="exnames" placeholder="اسم التمرين" required></div>
       <datalist id="exnames">${[...new Set([...S.workouts.map(w => w.exercise), ...Object.keys(EXDB)])].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-      <div class="row"><input name="kg" inputmode="decimal" placeholder="الوزن كجم" required><input name="reps" inputmode="numeric" placeholder="العدات" required></div>
+      <div class="row"><input name="kg" inputmode="decimal" placeholder="الوزن ${unitLbl()}" required><input name="reps" inputmode="numeric" placeholder="العدات" required></div>
       <button class="btn">أضف سيت</button></form>
     ${S.workouts.filter(w => w.date === td).map(w => {
       const prev = lastBefore(w.exercise, td);
-      return `<div class="ex"><b>${esc(w.exercise)}</b>${GD[w.exercise] ? `<button type="button" class="exg" data-guide="${esc(w.exercise)}">شرح</button>` : ''}${w.sets.map((s, i) => `<span class="chip"><span class="num">${s.kg}×${s.reps}</span><a href="#" data-delset="${w.id}:${i}">✕</a></span>`).join('')}
-        <div class="mut">${prev ? 'آخر مرة (' + fmtDate(prev.date) + ' · ' + daysAgo(prev.date) + '): ' + ar(prev.sets.length) + ' ' + setsWord(prev.sets.length) + ' — ' + prev.sets.map(s => LTR(s.kg + '×' + s.reps)).join(' ، ') : 'أول مرة'}</div></div>`;
+      return `<div class="ex"><b>${esc(w.exercise)}</b>${GD[w.exercise] ? `<button type="button" class="exg" data-guide="${esc(w.exercise)}">شرح</button>` : ''}${w.sets.map((s, i) => `<span class="chip"><span class="num">${wStr(s.kg, s.reps)}</span><a href="#" data-delset="${w.id}:${i}">✕</a></span>`).join('')}
+        <div class="mut">${prev ? 'آخر مرة (' + fmtDate(prev.date) + ' · ' + daysAgo(prev.date) + '): ' + ar(prev.sets.length) + ' ' + setsWord(prev.sets.length) + ' — ' + prev.sets.map(s => LTR(wStr(s.kg, s.reps))).join(' ، ') : 'أول مرة'}</div></div>`;
     }).join('') || '<div class="mut" style="margin-top:8px">لسه ما سجلتش تمرين النهاردة.</div>'}`;
 }
 
@@ -1123,7 +1150,7 @@ function openEx(name) {
   const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' شرح التمرين');
   const tw = todayWorkout(name), lw = lastSess(name);
   const ps = (tw && tw.sets.length) ? tw.sets[tw.sets.length - 1] : (lw && lw.sets.length ? lw.sets[lw.sets.length - 1] : null);
-  const pre = { kg: ps ? ps.kg : '', reps: ps ? ps.reps : '' };
+  const pre = { kg: ps ? toDisp(ps.kg) : '', reps: ps ? ps.reps : '' };
   let el = document.querySelector('#exov');
   if (!el) { el = document.createElement('div'); el.id = 'exov'; document.body.appendChild(el); }
   el.innerHTML = `<div class="exovin">
@@ -1136,10 +1163,10 @@ function openEx(name) {
     <div class="extip">${tip}</div>
     <div class="exacts">${GD[name] ? `<button class="mini" data-guide="${esc(name)}">شرح كامل</button>` : ''}<a class="mini" href="${yt}" target="_blank" rel="noopener">▶ فيديو</a></div>
     <div class="logbox">
-      <div class="lbh"><b>سجل التمرين</b><span class="mut">الوزن × العدات</span></div>
+      <div class="lbh"><b>سجل التمرين</b>${unitSwitch()}</div>
       ${lastHTML(name)}
       <form id="exQuick"><div class="quickrow">
-        <input name="kg" inputmode="decimal" placeholder="الوزن كجم" value="${pre.kg}">
+        <input name="kg" inputmode="decimal" placeholder="الوزن ${unitLbl()}" value="${pre.kg}">
         <input name="reps" inputmode="numeric" placeholder="العدات" value="${pre.reps}">
         <button class="btn" type="submit">+ مجموعة</button>
       </div></form>
@@ -1163,10 +1190,11 @@ function openEx(name) {
   bindToday();
   if (quick) quick.onsubmit = ev => {
     ev.preventDefault();
-    const kg = num(quick.kg.value), reps = parseInt(quick.reps.value, 10);
-    if (!isFinite(kg) || !(reps > 0)) return toast('اكتب الوزن والعدات بالأرقام');
+    const v = num(quick.kg.value), reps = parseInt(quick.reps.value, 10);
+    if (!isFinite(v) || !(reps > 0)) return toast('اكتب الوزن والعدات بالأرقام');
+    const kg = toKg(v);
     addSet(name, kg, reps);
-    quick.kg.value = kg; quick.reps.value = reps;
+    quick.kg.value = v; quick.reps.value = reps;
     el.querySelector('#exTodayWrap').innerHTML = todayLine(name); bindToday();
     vib(25); restStart();
     setTimeout(() => { const f = el.querySelector('#exQuick'); if (!f) return; const r = f.getBoundingClientRect(), er = el.getBoundingClientRect(); el.scrollTop += (r.top - er.top) - 80; }, 120);
@@ -1315,11 +1343,12 @@ function bindWork() {
   const q = s => document.querySelector(s) || {};
   document.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => openGuide(b.dataset.guide));
   q('#exForm').onsubmit = e => {
-    e.preventDefault(); const f = e.target, kg = num(f.kg.value), reps = parseInt(f.reps.value, 10);
-    if (!isFinite(kg) || !(reps > 0)) return toast('اكتب الوزن والعدات بالأرقام');
+    e.preventDefault(); const f = e.target, v = num(f.kg.value), reps = parseInt(f.reps.value, 10);
+    if (!isFinite(v) || !(reps > 0)) return toast('اكتب الوزن والعدات بالأرقام');
+    const kg = toKg(v);
     const name = f.exercise.value.trim(); if (!name) return;
     addSet(name, kg, reps);
-    toast('اتسجل: ' + name + ' ' + LTR(kg + '×' + reps));
+    toast('اتسجل: ' + name + ' ' + LTR(wStr(kg, reps)));
     vib(25); restStart();
     render();
   };
@@ -1570,7 +1599,8 @@ function ctxText() {
   const T = targets(), ms = S.meals.filter(m => m.date === day), ws = S.workouts.filter(w => w.date === day);
   return `Today's date: ${today()}. Selected day in the app: ${day}. Daily targets: ${T.kcal} kcal, protein ${T.protein} g, carbs ${T.carbs} g, fat ${T.fat} g. Latest weight: ${curWeight()} kg.
 Meals on the selected day: ${JSON.stringify(ms.map(m => ({ id: m.id, name: m.name, kcal: m.kcal, p: m.p, c: m.c, f: m.f, type: m.type })))}
-Workouts on the selected day: ${JSON.stringify(ws.map(w => ({ id: w.id, exercise: w.exercise, sets: w.sets })))}`;
+Workouts on the selected day: ${JSON.stringify(ws.map(w => ({ id: w.id, exercise: w.exercise, sets: w.sets.map(s => ({ kg: toDisp(s.kg), reps: s.reps })) })))}
+Weight unit the user works in: ${unitLbl()} (${unit()}). All weights the user says are in this unit; write that same number in the action.`;
 }
 const CHAT_SYS = `You are the assistant inside a personal Arabic fitness tracking app. The user writes in Egyptian Arabic. Reply ONLY with JSON: {"reply":"short friendly Egyptian Arabic answer","actions":[...]}.
 Allowed actions (use only what the user clearly asked for; if details are missing, ask in reply and return no actions):
@@ -1579,7 +1609,7 @@ Allowed actions (use only what the user clearly asked for; if details are missin
 {"type":"add_weight","kg":num,"date":"YYYY-MM-DD optional"}
 {"type":"delete_meal","id":"meal id from context"}
 {"type":"delete_workout","id":"workout id from context"}
-Never invent ids. You can answer questions about the day's totals from the context. Keep replies under 3 sentences.`;
+Never invent ids. Weights the user gives are in the unit named in the context (kg or lb): put the same number in "kg" of add_set. You can answer questions about the day's totals from the context. Keep replies under 3 sentences.`;
 function applyAction(a) {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : day;
   if (a.type === 'add_meal') {
@@ -1588,12 +1618,12 @@ function applyAction(a) {
     return { text: `أضفت وجبة: ${m.name} (${Math.round(m.kcal)} سعر، ب ${r1(m.p)} ك ${r1(m.c)} د ${r1(m.f)}) - تقريبي`, undo: () => { S.meals = S.meals.filter(x => x.id !== m.id); } };
   }
   if (a.type === 'add_set') {
-    const kg = num(a.kg), reps = parseInt(a.reps, 10), name = String(a.exercise || '').trim();
+    const kg = toKg(num(a.kg)), reps = parseInt(a.reps, 10), name = String(a.exercise || '').trim();
     if (!name || !isFinite(kg) || !(reps > 0)) return { text: 'ما قدرتش أضيف السيت: بيانات ناقصة' };
     let w = S.workouts.find(x => x.date === d && x.exercise === name), made = false;
     if (!w) { w = { id: uid(), date: d, exercise: name, sets: [] }; S.workouts.push(w); made = true; }
     w.sets.push({ kg, reps }); save();
-    return { text: `أضفت سيت: ${name} ${kg}×${reps}`, undo: () => { w.sets.pop(); if (!w.sets.length) S.workouts = S.workouts.filter(x => x !== w); } };
+    return { text: `أضفت سيت: ${name} ${wStr(kg, reps)}`, undo: () => { w.sets.pop(); if (!w.sets.length) S.workouts = S.workouts.filter(x => x !== w); } };
   }
   if (a.type === 'add_weight') {
     const kg = num(a.kg); if (!(kg > 20 && kg < 400)) return { text: 'وزن غير صحيح' };
@@ -1748,6 +1778,8 @@ if (S.profile) showShell();
 render();
 restResume();
 document.addEventListener('click', e => {
+  const ub = e.target && e.target.closest && e.target.closest('[data-unit]');
+  if (ub) { e.preventDefault(); setUnit(ub.dataset.unit); return; }
   const t = e.target;
   if (!t || !t.closest || !t.closest('#restbar')) return;
   const chip = t.closest('[data-rdur]');
