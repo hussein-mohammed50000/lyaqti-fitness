@@ -181,6 +181,19 @@ a.go{display:block;color:inherit;text-decoration:none}
 .exacts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
 .gblock{margin-bottom:10px}
 .gname{font-size:12.5px;color:var(--mut);font-weight:700;margin-bottom:2px}
+.nm .en{display:block;direction:ltr;unicode-bidi:isolate;text-align:right;font-weight:700;font-size:14.5px;line-height:1.25}
+.nm .ar{display:block;font-size:11.5px;color:var(--mut);margin-top:1px;line-height:1.3}
+.exrow .nm{min-width:0;flex:1}
+.mname .en{display:block;direction:ltr;unicode-bidi:isolate;text-align:right;font-size:19px;font-weight:800;line-height:1.25}
+.mname .ar{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-top:1px}
+.gname .en{direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:12.5px;color:#cdd8ef;font-weight:800}
+.gname .ar{font-weight:600;color:var(--mut);margin-inline-start:4px;font-size:11.5px}
+.chips button .en{direction:ltr;unicode-bidi:isolate;display:block;font-size:13px}
+.chips button small{display:block;font-size:10px;opacity:.75;font-weight:400;margin-top:1px}
+.exnm{margin-bottom:6px}
+.ex .exnm .en{display:block;direction:ltr;unicode-bidi:isolate;text-align:right;font-size:14.5px;font-weight:700;line-height:1.25}
+.ex .exnm .ar{display:block;font-size:11.5px;color:var(--mut);margin-top:1px}
+.modesw button{font-size:12.5px;padding:9px 4px}
 .maphero{display:flex;align-items:center;gap:6px;padding:14px 12px 14px 16px;overflow:hidden}
 .heroTxt{flex:1;min-width:0}
 .heroTxt .k{font-size:12px;color:#8ef2d8;font-weight:700}
@@ -621,7 +634,11 @@ const EXDB = {
   'سمانة': [0, '4 × 15–20', 'جهاز', 'انزل الكعب لأقصى شد واطلع على المشط وثبت ثانية.'],
   'سمانة جالس': [0, '4 × 15–20', 'جهاز', 'الركبة مثنية = الجزء السفلي من السمانة (السوليس).'],
   'سمانة دامبل': [0, '3 × 15–20 لكل رجل', 'دامبل', 'قف على درجة ودامبل في إيدك.'],
-  'دونكي كالف': [1, '3 × 15', 'جهاز', 'جسمك مثني من الوسط — شد أكتر على السمانة.']
+  'دونكي كالف': [1, '3 × 15', 'جهاز', 'جسمك مثني من الوسط — شد أكتر على السمانة.'],
+  'بنش جهاز': [0, '3 × 10–12', 'جهاز', 'المقابض في مستوى وسط الصدر، وارجع ببطء من غير ما تسيب الوزن يقع.'],
+  'هاك سكوات': [1, '4 × 8–12', 'جهاز', 'ضهرك ملزوق في المسند والنزول لحد ما الفخذ يوصل موازي للأرض.'],
+  'سكوات جبهي': [2, '3 × 6–8', 'بار', 'البار على مقدمة الكتف والكوع لفوق — جسمك يفضل عمودي.'],
+  'بول ثرو': [0, '3 × 12–15', 'كابل + حبل', 'ادفع وركك لورا والحبل يعدي بين رجليك — الشغل من الأرداف مش من الضهر.']
 };
 
 // ---------- body parts (regions) ----------
@@ -737,6 +754,20 @@ const REGIONS = [
     ex: ['سمانة جالس', 'سمانة دامبل', 'سمانة'] }
 ];
 const RMAP = {}; REGIONS.forEach(r => RMAP[r.id] = r);
+// ---------- English names (primary) ----------
+const EN = {"بنش برس": "Barbell Bench Press", "بنش مائل بار": "Incline Barbell Bench Press", "بنش مائل دامبل": "Incline Dumbbell Press", "بنش نازل (Decline)": "Decline Bench Press", "دامبل بنش مستوي": "Flat Dumbbell Press", "فلاي": "Dumbbell Fly", "كابل كروس من تحت": "Low Cable Crossover", "كابل كروس من فوق": "High Cable Crossover", "بيك ديك": "Pec Deck", "ضغط (Push-up)": "Push-up", "ضغط مائل": "Incline Push-up", "ديبس": "Chest Dips", "ضغط كتف دامبل": "Dumbbell Shoulder Press", "ضغط كتف بار": "Barbell Shoulder Press", "أرنولد برس": "Arnold Press", "رفرفة أمامي": "Front Raise", "رفرفة جانبي": "Lateral Raise", "سحب كابل جانبي": "Cable Lateral Raise", "رفرفة خلفي": "Rear Delt Fly", "رفرفة خلفي على بنش مائل": "Incline Rear Delt Fly", "فيس بول": "Face Pull", "سحب كابل خلفي": "Reverse Cable Fly", "باي بار": "Barbell Curl", "باي دامبل": "Dumbbell Curl", "باي مائل على بنش": "Incline Dumbbell Curl", "باي كابل": "Cable Curl", "باي كابل (قبضة ضيقة)": "Close-Grip Cable Curl", "تركيز (Concentration)": "Concentration Curl", "باي سكوت (Preacher)": "Preacher Curl", "هامر": "Hammer Curl", "هامر كابل": "Cable Hammer Curl", "ريفرس كيرل": "Reverse Curl", "تراي كابل": "Triceps Pushdown", "تراي كابل فوق الراس": "Overhead Cable Extension", "ضغط فرنسي": "Skull Crusher", "تراي دامبل خلف الراس": "Overhead Dumbbell Extension", "كيك باك": "Triceps Kickback", "ديبس تراي": "Triceps Dips", "ضغط ضيق": "Close-Grip Bench Press", "سحب أمامي (لات)": "Lat Pulldown", "عقلة": "Pull-up", "سحب ضيق": "Close-Grip Pulldown", "سحب كابل مستقيم الدراع": "Straight-Arm Pulldown", "تجديف دامبل بيد واحدة": "One-Arm Dumbbell Row", "تجديف بار": "Barbell Row", "تجديف كابل": "Seated Cable Row", "تجديف تي بار": "T-Bar Row", "تجديف دامبل مسنود": "Chest-Supported Row", "تجديف واسع": "Wide-Grip Cable Row", "ديدلفت": "Deadlift", "رومانيان ديدلفت": "Romanian Deadlift", "رومانيان دامبل": "Dumbbell Romanian Deadlift", "هيب هينج": "Hip Hinge", "جود مورنينج": "Good Morning", "هيبر إكستنشن": "Back Extension", "شراجز بار": "Barbell Shrug", "شراجز دامبل": "Dumbbell Shrug", "سحب مستقيم للرقبة": "Upright Row", "كرانش": "Crunch", "كرانش كابل": "Cable Crunch", "رول أب": "Ab Rollout", "رفع رجل": "Lying Leg Raise", "ليفت أب (عقلة)": "Hanging Leg Raise", "رفع رجل على بنش مائل": "Incline Bench Leg Raise", "بلانك": "Plank", "سايد بلانك": "Side Plank", "روسيا تويست": "Russian Twist", "وود شوب كابل": "Cable Woodchopper", "رست كيرل": "Wrist Curl", "رست كيرل عكسي": "Reverse Wrist Curl", "فارمرز ووك": "Farmer's Walk", "ديد هانج": "Dead Hang", "سكوات": "Barbell Back Squat", "ليج برس": "Leg Press", "ليج إكستنشن": "Leg Extension", "لانجز": "Lunges", "سكوات بلغاري": "Bulgarian Split Squat", "جوبليت سكوات": "Goblet Squat", "ليج كيرل": "Leg Curl", "نورديك كيرل": "Nordic Curl", "هيب ثرست": "Hip Thrust", "بريدج": "Glute Bridge", "كيك باك كابل": "Cable Glute Kickback", "لانجز مشي": "Walking Lunges", "سمانة": "Standing Calf Raise", "سمانة جالس": "Seated Calf Raise", "سمانة دامبل": "Dumbbell Calf Raise", "دونكي كالف": "Donkey Calf Raise", "بنش جهاز": "Machine Chest Press", "هاك سكوات": "Hack Squat", "سكوات جبهي": "Front Squat", "بول ثرو": "Cable Pull-Through"};
+const ENR = {"chest_up": "Upper Chest", "chest_mid": "Mid Chest", "chest_low": "Lower Chest", "delt_front": "Front Delts", "delt_side": "Side Delts", "delt_rear": "Rear Delts", "bic_long": "Biceps Long Head", "bic_short": "Biceps Short Head", "brachialis": "Brachialis", "tri_long": "Triceps Long Head", "tri_lat": "Triceps Lateral Head", "tri_med": "Triceps Medial Head", "traps": "Traps", "lats": "Lats", "midback": "Mid Back", "lowerback": "Lower Back", "abs_up": "Upper Abs", "abs_low": "Lower Abs", "obliques": "Obliques", "forearms": "Forearms", "quads": "Quads", "hams": "Hamstrings", "glutes": "Glutes", "calf_stand": "Standing Calves", "calf_seat": "Seated Calves"};
+const ENG = {"الصدر": "Chest", "الكتف": "Shoulders", "الباي": "Biceps", "التراي": "Triceps", "الضهر": "Back", "البطن والجذع": "Abs & Core", "الساعد": "Forearms", "الفخذ": "Thighs", "السمانة": "Calves"};
+const enOf = n => EN[n] || n;
+const enR = id => ENR[id] || (RMAP[id] ? RMAP[id].n : '');
+const enG = g => ENG[g] || g;
+const nmBlock = (n, cls) => `<span class="nm${cls ? ' ' + cls : ''}"><b class="en">${esc(enOf(n))}</b><span class="ar">${esc(n)}</span></span>`;
+const nmReg = id => `<b class="en">${esc(enR(id))}</b><span class="ar">${esc(RMAP[id] ? RMAP[id].n : '')}</span>`;
+const ql = q => String(q || '').toLowerCase();
+[['chest_mid', ['بنش جهاز']], ['quads', ['هاك سكوات', 'سكوات جبهي']], ['glutes', ['بول ثرو']]].forEach(([id, list]) => {
+  const r = RMAP[id]; if (r) list.forEach(n => { if (!r.ex.includes(n)) r.ex.push(n); });
+});
+
 
 // ---------- exercise → muscles (p = أساسية · s = مساعدة) ----------
 const EXMUS = {
@@ -827,7 +858,11 @@ const EXMUS = {
   'سمانة': { p: ['calf_stand'], s: ['calf_seat'] },
   'سمانة جالس': { p: ['calf_seat'], s: ['calf_stand'] },
   'سمانة دامبل': { p: ['calf_stand'], s: ['calf_seat'] },
-  'دونكي كالف': { p: ['calf_stand'], s: ['calf_seat', 'hams'] }
+  'دونكي كالف': { p: ['calf_stand'], s: ['calf_seat', 'hams'] },
+  'بنش جهاز': { p: ['chest_mid'], s: ['chest_up', 'delt_front', 'tri_lat'] },
+  'هاك سكوات': { p: ['quads'], s: ['glutes', 'hams'] },
+  'سكوات جبهي': { p: ['quads'], s: ['glutes', 'abs_up', 'lowerback'] },
+  'بول ثرو': { p: ['glutes'], s: ['hams', 'lowerback'] }
 };
 
 // body map polygons (100×200) — MIT: react-body-highlighter (HichamELBSI)
@@ -870,7 +905,7 @@ function setUnit(u) {
   if (exo) {
     const nmEl = exo.querySelector('.mname'), qEl = exo.querySelector('#exQuick');
     const cur = qEl ? qEl.kg.value : '';
-    if (nmEl) openEx(nmEl.textContent);
+    if (nmEl) openEx(nmEl.dataset.exname || nmEl.textContent);
     const q2 = document.querySelector('#exQuick'), v = parseFloat(cur);
     if (q2 && isFinite(v)) q2.kg.value = u === 'lb' ? Math.round(v * LB * 10) / 10 : Math.round(v / LB * 10) / 10;
   } else render();
@@ -1050,16 +1085,16 @@ function regionSheet() {
     REGIONS.forEach(r => { let g = groups.find(x => x.g === r.g); if (!g) { g = { g: r.g, items: [] }; groups.push(g); } g.items.push(r); });
     return `<div class="card"><h2>${svg('dumb')} الأجزاء</h2>
       <div class="mut" style="margin-bottom:10px">دوس على أي جزء في الجسم فوق، أو اختار من هنا.</div>
-      ${groups.map(g => `<div class="gblock"><div class="gname">${g.g}</div><div class="chips">${g.items.map(r => `<button data-r="${r.id}">${r.n.replace(g.g + ' ', '')}</button>`).join('')}</div></div>`).join('')}
+      ${groups.map(g => `<div class="gblock"><div class="gname"><span class="en">${esc(enG(g.g))}</span><span class="ar">${esc(g.g)}</span></div><div class="chips">${g.items.map(r => `<button data-r="${r.id}"><span class="en">${esc(enR(r.id))}</span></button>`).join('')}</div></div>`).join('')}
     </div>`;
   }
   const r = RMAP[selR];
   const exs = r.ex.filter(n => selLvl < 0 || EXDB[n][0] === selLvl);
   return `<div class="card msheet">
-    <div class="mshead"><div><div class="eyebrow">${r.g}</div><div class="mname">${r.n}</div></div>
+    <div class="mshead"><div><div class="eyebrow">${esc(enG(r.g))}</div><div class="mname">${nmReg(selR)}</div></div>
       <span class="cnt">${r.ex.length} تمرين</span></div>
     <div class="fn">${r.fn}</div>
-    <div class="keyline"><b>أهم تمرينين:</b> ${r.ex.slice(0,2).join(' + ')}</div>
+    <div class="keyline"><b>أهم تمرينين:</b> ${r.ex.slice(0,2).map(enOf).join(' + ')}</div>
     <div class="tipbox"><b>أهم نقطة:</b> ${r.tip}</div>
     <div class="chips" style="margin-top:10px">
       <button data-lvl="-1" class="${selLvl < 0 ? 'on' : ''}">الكل</button>
@@ -1073,7 +1108,7 @@ function exCard(n) {
   const [l, sr, eq, tip] = EXDB[n];
   const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(n + ' شرح التمرين');
   return `<div class="excard">
-    <div class="exrow"><b>${esc(n)}</b><span class="lvl l${l}">${LV[l]}</span></div>
+    <div class="exrow">${nmBlock(n)}<span class="lvl l${l}">${LV[l]}</span></div>
     <div class="exmeta">${sr} · ${eq}</div>
     <div class="extip">${tip}</div>
     <div class="exlast">${lastLine(n)}</div>
@@ -1082,15 +1117,16 @@ function exCard(n) {
 }
 
 function exRows() {
-  const q = exQ.trim();
+  const q = exQ.trim(), qq = ql(q);
   let names = Object.keys(EXDB);
-  if (q) names = names.filter(n => n.includes(q) || (EXMUS[n] ? [...EXMUS[n].p, ...EXMUS[n].s].some(id => RMAP[id] && (RMAP[id].n.includes(q) || RMAP[id].g.includes(q))) : false));
-  names.sort((a, b) => a.localeCompare(b, 'ar'));
+  if (q) names = names.filter(n => n.includes(q) || enOf(n).toLowerCase().includes(qq) ||
+    (EXMUS[n] ? [...EXMUS[n].p, ...EXMUS[n].s].some(id => (RMAP[id] && (RMAP[id].n.includes(q) || RMAP[id].g.includes(q))) || enR(id).toLowerCase().includes(qq)) : false));
+  names.sort((a, b) => enOf(a).localeCompare(enOf(b)));
   if (!names.length) return '<div class="mut" style="padding:12px 0">مفيش تمرين بالاسم ده.</div>';
   return names.map(n => {
     const m = EXMUS[n] || { p: [], s: [] };
     return `<button class="exitem" data-exopen="${esc(n)}">
-      <span class="exl"><b>${esc(n)}</b><span class="mut">${m.p.map(id => RMAP[id] ? RMAP[id].n : '').filter(Boolean).join(' · ')}</span></span>
+      <span class="exl">${nmBlock(n)}<span class="mut">${m.p.map(id => enR(id)).filter(Boolean).join(' · ')}</span></span>
       <span class="lvl l${EXDB[n][0]}">${LV[EXDB[n][0]]}</span></button>`;
   }).join('');
 }
@@ -1100,16 +1136,67 @@ function exListCard() {
     <div class="mut" id="exCount" style="margin:8px 0 4px">${ar(Object.keys(EXDB).length)} تمرين · دوس على أي تمرين تشوف عضلاته</div>
     <div id="exList">${exRows()}</div></div>`;
 }
+
+// ---------- workout systems ----------
+const SYSTEMS = {
+  ppl: { t: 'Push / Pull / Legs', ar: 'دفع / سحب / رجل', d: [
+    { t: 'Push', ar: 'دفع', ex: ['بنش برس', 'بنش مائل دامبل', 'ضغط كتف دامبل', 'كابل كروس من تحت', 'رفرفة جانبي', 'تراي كابل', 'ضغط ضيق'] },
+    { t: 'Pull', ar: 'سحب', ex: ['سحب أمامي (لات)', 'تجديف بار', 'تجديف كابل', 'فيس بول', 'باي بار', 'هامر', 'سحب كابل مستقيم الدراع'] },
+    { t: 'Legs', ar: 'رجل', ex: ['سكوات', 'رومانيان ديدلفت', 'ليج برس', 'ليج كيرل', 'هيب ثرست', 'سمانة', 'كرانش'] }
+  ] },
+  ul: { t: 'Upper / Lower', ar: 'علوي / سفلي', d: [
+    { t: 'Upper', ar: 'علوي', ex: ['بنش برس', 'تجديف بار', 'ضغط كتف دامبل', 'سحب أمامي (لات)', 'باي بار', 'تراي كابل', 'رفرفة جانبي'] },
+    { t: 'Lower', ar: 'سفلي', ex: ['سكوات', 'رومانيان ديدلفت', 'ليج برس', 'ليج كيرل', 'هيب ثرست', 'سمانة', 'كرانش'] }
+  ] },
+  arnold: { t: 'Arnold Split', ar: 'أرنولد', d: [
+    { t: 'Chest + Back', ar: 'صدر وضهر', ex: ['بنش برس', 'بنش مائل بار', 'فلاي', 'سحب أمامي (لات)', 'تجديف بار', 'تجديف تي بار'] },
+    { t: 'Shoulders + Arms', ar: 'كتف ودراعات', ex: ['أرنولد برس', 'رفرفة جانبي', 'رفرفة خلفي', 'باي بار', 'باي سكوت (Preacher)', 'تراي كابل', 'ضغط فرنسي'] },
+    { t: 'Legs', ar: 'رجل', ex: ['سكوات', 'رومانيان ديدلفت', 'ليج إكستنشن', 'ليج كيرل', 'سمانة', 'هيب ثرست'] }
+  ] },
+  fb: { t: 'Full Body', ar: 'جسم كامل', d: [
+    { t: 'Full Body A', ar: 'جسم كامل أ', ex: ['سكوات', 'بنش برس', 'تجديف بار', 'ضغط كتف دامبل', 'باي بار', 'كرانش'] },
+    { t: 'Full Body B', ar: 'جسم كامل ب', ex: ['ديدلفت', 'بنش مائل دامبل', 'سحب أمامي (لات)', 'رفرفة جانبي', 'تراي كابل', 'سمانة'] }
+  ] },
+  bro: { t: 'Bro Split', ar: 'التقسيم القديم', d: [
+    { t: 'Chest', ar: 'صدر', ex: ['بنش برس', 'بنش مائل بار', 'بنش جهاز', 'فلاي', 'كابل كروس من تحت', 'ديبس'] },
+    { t: 'Back', ar: 'ضهر', ex: ['عقلة', 'تجديف بار', 'سحب أمامي (لات)', 'تجديف كابل', 'شراجز بار', 'هيبر إكستنشن'] },
+    { t: 'Shoulders', ar: 'كتف', ex: ['ضغط كتف بار', 'رفرفة جانبي', 'رفرفة أمامي', 'رفرفة خلفي', 'فيس بول', 'شراجز دامبل'] },
+    { t: 'Arms', ar: 'دراعات', ex: ['باي بار', 'باي دامبل', 'هامر', 'تراي كابل', 'ضغط فرنسي', 'تراي دامبل خلف الراس'] },
+    { t: 'Legs', ar: 'رجل', ex: ['سكوات', 'هاك سكوات', 'ليج برس', 'ليج كيرل', 'هيب ثرست', 'سمانة'] },
+    { t: 'Abs', ar: 'بطن', ex: ['كرانش', 'رفع رجل', 'بلانك', 'روسيا تويست', 'رول أب'] }
+  ] }
+};
+
+function viewSystem() {
+  const sp = (S.split && SYSTEMS[S.split.id]) ? S.split : { id: 'ppl', idx: 0 };
+  const sys = SYSTEMS[sp.id];
+  const di = Math.max(0, Math.min(sp.idx || 0, sys.d.length - 1));
+  const day = sys.d[di];
+  const exs = day.ex.filter(n => EXDB[n]);
+  const td = today();
+  const setsToday = S.workouts.filter(w => w.date === td).reduce((a, w) => a + w.sets.length, 0);
+  return `<div class="card">
+    <h2>${svg('dumb')} نظام التمرين</h2>
+    <div class="mut">اختار النظام واليوم اللي هتلعبهم. مفيش جدول إجباري ومفيش «اليوم اللي بعده» — إنت اللي بتختار كل مرة.</div>
+    <div class="chips" style="margin-top:10px">${Object.entries(SYSTEMS).map(([k, v]) => `<button data-sys="${k}" class="${k === sp.id ? 'on' : ''}">${v.t}<small>${v.ar}</small></button>`).join('')}</div>
+    <div class="chips">${sys.d.map((d, i) => `<button data-sysday="${i}" class="${i === di ? 'on' : ''}">${d.t}<small>${d.ar}</small></button>`).join('')}</div>
+    <div class="mut" style="margin-top:2px">${ar(exs.length)} تمرين في ${day.t} · ${day.ar}</div>
+  </div>
+  <div id="sysList">${exs.map(n => exCard(n)).join('')}</div>
+  <div class="card"><h2>${svg('dumb')} سجل التمرين</h2>${logHTML(td, setsToday)}</div>`;
+}
+
 function viewMuscles() {
   const td = today();
   const setsToday = S.workouts.filter(w => w.date === td).reduce((a, w) => a + w.sets.length, 0);
-  const modeSw = `<div class="modesw"><button data-mode="map" class="${exMode === 'map' ? 'on' : ''}">خريطة العضلات</button><button data-mode="list" class="${exMode === 'list' ? 'on' : ''}">كل التمارين</button></div>`;
+  const modeSw = `<div class="modesw"><button data-mode="map" class="${exMode === 'map' ? 'on' : ''}">الخريطة</button><button data-mode="sys" class="${exMode === 'sys' ? 'on' : ''}">النظام</button><button data-mode="list" class="${exMode === 'list' ? 'on' : ''}">كل التمارين</button></div>`;
+  if (exMode === 'sys') return modeSw + viewSystem();
   if (exMode === 'list') return modeSw + exListCard() + `<div class="card"><h2>${svg('dumb')} سجل التمرين</h2>${logHTML(td, setsToday)}</div>`;
   return modeSw + `<div class="card mapcard">
     <div class="maptop"><div><div class="maph">خريطة العضلات</div><div class="mut">دوس على الجزء اللي عايز تمارينه</div></div>
       <div class="seg2"><button data-view="front" class="${bodyView === 'front' ? 'on' : ''}">قدام</button><button data-view="back" class="${bodyView === 'back' ? 'on' : ''}">ورا</button></div></div>
     <div class="mapwrap">${bodySVG(bodyView)}</div>
-    <div class="mapfoot">${selR ? `<button class="mini" id="clearM">✕ ${RMAP[selR].n}</button>` : '<span class="mut">25 جزء · كل واحد بيفتح تمارينه</span>'}</div>
+    <div class="mapfoot">${selR ? `<button class="mini" id="clearM">✕ ${esc(enR(selR))}</button>` : '<span class="mut">25 جزء · كل واحد بيفتح تمارينه</span>'}</div>
   </div>
   <div id="mSheet">${regionSheet()}</div>
   <div class="card"><h2>${svg('dumb')} سجل التمرين</h2>${logHTML(td, setsToday)}
@@ -1124,7 +1211,7 @@ function logHTML(td, setsToday) {
       <button class="btn">أضف سيت</button></form>
     ${S.workouts.filter(w => w.date === td).map(w => {
       const prev = lastBefore(w.exercise, td);
-      return `<div class="ex"><b>${esc(w.exercise)}</b>${GD[w.exercise] ? `<button type="button" class="exg" data-guide="${esc(w.exercise)}">شرح</button>` : ''}${w.sets.map((s, i) => `<span class="chip"><span class="num">${wStr(s.kg, s.reps)}</span><a href="#" data-delset="${w.id}:${i}">✕</a></span>`).join('')}
+      return `<div class="ex"><span class="exnm">${nmBlock(w.exercise)}</span>${GD[w.exercise] ? `<button type="button" class="exg" data-guide="${esc(w.exercise)}">شرح</button>` : ''}${w.sets.map((s, i) => `<span class="chip"><span class="num">${wStr(s.kg, s.reps)}</span><a href="#" data-delset="${w.id}:${i}">✕</a></span>`).join('')}
         <div class="mut">${prev ? 'آخر مرة (' + fmtDate(prev.date) + ' · ' + daysAgo(prev.date) + '): ' + ar(prev.sets.length) + ' ' + setsWord(prev.sets.length) + ' — ' + prev.sets.map(s => LTR(wStr(s.kg, s.reps))).join(' ، ') : 'أول مرة'}</div></div>`;
     }).join('') || '<div class="mut" style="margin-top:8px">لسه ما سجلتش تمرين النهاردة.</div>'}`;
 }
@@ -1133,6 +1220,14 @@ function bindMuscles() {
   document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { exMode = b.dataset.mode; exQ = ''; render(); });
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { bodyView = b.dataset.view; render(); });
   document.querySelectorAll('.mr').forEach(g => g.onclick = () => { selR = g.dataset.r; selLvl = -1; paintR(true); });
+  document.querySelectorAll('[data-sys]').forEach(b => b.onclick = () => { S.split = { id: b.dataset.sys, idx: 0 }; save(); render(); });
+  document.querySelectorAll('[data-sysday]').forEach(b => b.onclick = () => { S.split = { id: (S.split && S.split.id) || 'ppl', idx: +b.dataset.sysday }; save(); render(); });
+  const sl = document.querySelector('#sysList');
+  if (sl) {
+    sl.querySelectorAll('[data-exopen]').forEach(b => b.onclick = () => openEx(b.dataset.exopen));
+    sl.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => openGuide(b.dataset.guide));
+    sl.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const f = document.querySelector('#exForm'); if (f) { f.exercise.value = b.dataset.add; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => f.kg.focus(), 300); } });
+  }
   bindSheet(); bindList(); bindWork();
 }
 
@@ -1157,7 +1252,7 @@ function openEx(name) {
   let el = document.querySelector('#exov');
   if (!el) { el = document.createElement('div'); el.id = 'exov'; document.body.appendChild(el); }
   el.innerHTML = `<div class="exovin">
-    <div class="exovh"><div style="flex:1"><div class="eyebrow">تمرين</div><div class="mname">${esc(name)}</div></div>
+    <div class="exovh"><div style="flex:1"><div class="eyebrow">تمرين</div><div class="mname" data-exname="${esc(name)}">${nmBlock(name)}</div></div>
       <span class="lvl l${lv}">${LV[lv]}</span><button class="xbtn" data-exclose>✕</button></div>
     <div class="bodrow">${bodySVG('front', m.p, m.s)}${bodySVG('back', m.p, m.s)}</div>
     <div class="legend"><span><i class="dot p"></i> عضلة أساسية</span><span><i class="dot s"></i> عضلات مساعدة</span></div>
@@ -1207,11 +1302,12 @@ function openEx(name) {
   inp.oninput = () => {
     const q = inp.value.trim();
     if (!q) { sug.innerHTML = ''; sug.classList.remove('on'); return; }
-    const parts = REGIONS.filter(r => r.n.includes(q) || r.g.includes(q)).slice(0, 5);
-    const exs = Object.keys(EXDB).filter(n => n.includes(q)).slice(0, 6);
+    const qq = ql(q);
+    const parts = REGIONS.filter(r => r.n.includes(q) || r.g.includes(q) || enR(r.id).toLowerCase().includes(qq) || enG(r.g).toLowerCase().includes(qq)).slice(0, 5);
+    const exs = Object.keys(EXDB).filter(n => n.includes(q) || enOf(n).toLowerCase().includes(qq)).slice(0, 6);
     let h = '';
-    if (parts.length) h += '<div class="suglbl">أجزاء العضلات</div>' + parts.map(r => `<button class="sugrow" data-part="${r.id}"><span>${r.n}</span><em>${r.g}</em></button>`).join('');
-    if (exs.length) h += '<div class="suglbl">تمارين</div>' + exs.map(n => `<button class="sugrow" data-exname="${esc(n)}"><span>${esc(n)}</span><em>${LV[EXDB[n][0]]}</em></button>`).join('');
+    if (parts.length) h += '<div class="suglbl">أجزاء العضلات</div>' + parts.map(r => `<button class="sugrow" data-part="${r.id}"><span>${esc(enR(r.id))}</span><em>${esc(r.n)}</em></button>`).join('');
+    if (exs.length) h += '<div class="suglbl">تمارين</div>' + exs.map(n => `<button class="sugrow" data-exname="${esc(n)}"><span>${esc(enOf(n))}</span><em>${esc(n)}</em></button>`).join('');
     if (!h) h = '<div class="sugempty">مفيش نتايج</div>';
     sug.innerHTML = h; sug.classList.add('on');
     sug.querySelectorAll('[data-part]').forEach(b => b.onclick = () => jumpTo(b.dataset.part));
@@ -1234,7 +1330,7 @@ function bindSheet() {
 function paintR(scroll) {
   document.querySelectorAll('.mr').forEach(g => g.classList.toggle('on', g.dataset.r === selR));
   const mf = document.querySelector('.mapfoot');
-  if (mf) mf.innerHTML = selR ? `<button class="mini" id="clearM">✕ ${RMAP[selR].n}</button>` : '<span class="mut">25 جزء · كل واحد بيفتح تمارينه</span>';
+  if (mf) mf.innerHTML = selR ? `<button class="mini" id="clearM">✕ ${esc(enR(selR))}</button>` : '<span class="mut">25 جزء · كل واحد بيفتح تمارينه</span>';
   const cl = document.querySelector('#clearM'); if (cl) cl.onclick = () => { selR = null; paintR(false); };
   const box = document.querySelector('#mSheet'); if (box) { box.innerHTML = regionSheet(); bindSheet(); }
   if (scroll && box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
