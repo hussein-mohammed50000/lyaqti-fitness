@@ -303,15 +303,10 @@ body.resting #exov{padding-bottom:135px}
 .sbest{margin-inline-start:auto;text-align:center;background:#0a1220;border:1px solid var(--line);border-radius:14px;padding:7px 13px;flex:none}
 .sbest .mut{font-size:11px;display:block}
 .sbest b{display:block;font-size:18px;line-height:1.2}
-.wstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
-.wday{background:#0a1220;border:1px solid var(--line);border-radius:12px;padding:6px 0;text-align:center}
-.wday span{display:block;font-size:9.5px;color:var(--mut);line-height:1.4}
-.wday b{display:block;font-size:13px;font-weight:700;color:#7f8db0;line-height:1.3}
-.wday.on{background:linear-gradient(180deg,#f97316,#ef4444);border-color:#f9731699}
-.wday.on span{color:#4a1203}
-.wday.on b{color:#2a0b04}
-.wday.now{box-shadow:inset 0 0 0 2px var(--ac2)}
-.wday.fut{opacity:.45}
+.srule{font-size:12px;color:#cfe9ff;background:#38bdf810;border:1px solid #38bdf830;border-radius:12px;padding:8px 10px;margin-top:10px;line-height:1.75}
+.slog{margin-top:14px;border-top:1px solid #ffffff12;padding-top:12px}
+.slogh{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:700}
+.slogh svg{width:17px;height:17px;stroke:var(--ac);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
 .mcal .mh{font-size:9.5px;color:var(--mut);text-align:center;padding-bottom:1px}
 .mcell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:11.5px;color:#7f8db0;background:#0a1220;border:1px solid #1a2740}
@@ -1510,31 +1505,36 @@ function openGuide(name) {
 
 // ---------- home ----------
 
-// ---------- daily streak (من سجلات S.workouts بس) ----------
-const DAYS_AR = ['أحد', 'إثن', 'ثلا', 'أرب', 'خم', 'جم', 'سب'];
+// ---------- weekly streak (من سجلات S.workouts بس) ----------
+const DAYS_AR = ['سبت', 'أحد', 'إثن', 'ثلا', 'أرب', 'خم', 'جم'];   // الأسبوع بيبدأ السبت زي باقي التطبيق
+const WEEK_MIN = 3;
 function wDays() {
   const s = new Set();
   S.workouts.forEach(w => { if (w.sets && w.sets.length) s.add(w.date); });
   return s;
 }
-function streakInfo() {
-  const ds = wDays(), t = today();
-  let cur = 0, d = ds.has(t) ? t : addDays(t, -1);
-  while (ds.has(d)) { cur++; d = addDays(d, -1); }
-  const arr = [...ds].sort();
-  let longest = 0, run = 0, prev = null;
-  arr.forEach(x => { run = (prev && addDays(prev, 1) === x) ? run + 1 : 1; prev = x; if (run > longest) longest = run; });
-  return { cur, longest: Math.max(longest, cur), today: ds.has(t), days: ds, month: arr.filter(x => x.slice(0, 7) === t.slice(0, 7)).length, total: arr.length };
+const weekStartOf = d => { const x = parse(d); return addDays(d, -((x.getDay() - 6 + 7) % 7)); };
+function weekMap() {
+  const m = new Map();
+  wDays().forEach(d => { const w = weekStartOf(d); m.set(w, (m.get(w) || 0) + 1); });
+  return m;
 }
+function streakInfo() {
+  const ds = wDays(), t = today(), wm = weekMap(), ok = w => (wm.get(w) || 0) >= WEEK_MIN;
+  const curW = weekStartOf(t);
+  let cur = 0, w = ok(curW) ? curW : addDays(curW, -7);
+  while (ok(w)) { cur++; w = addDays(w, -7); }
+  const qw = [...wm.keys()].filter(ok).sort();
+  let longest = 0, run = 0, prev = null;
+  qw.forEach(x => { run = (prev && addDays(prev, 7) === x) ? run + 1 : 1; prev = x; if (run > longest) longest = run; });
+  return { cur, longest: Math.max(longest, cur), weeks: wm.size, curWeek: wm.get(curW) || 0, days: ds, month: [...ds].filter(x => x.slice(0, 7) === t.slice(0, 7)).length };
+}
+const nSess = n => n === 0 ? 'مفيش تمرين' : n === 1 ? 'تمرين واحد' : n === 2 ? 'تمرينين' : ar(n) + ' تمرينات';
+const nWeek = n => n === 0 ? 'مفيش أسابيع' : n === 1 ? 'أسبوع واحد' : n === 2 ? 'أسبوعين' : ar(n) + ' أسابيع';
 function streakCard() {
   const st = streakInfo(), t = today();
-  const dow = parse(t).getDay(), sun = addDays(t, -dow);
-  const week = DAYS_AR.map((lb, i) => {
-    const d = addDays(sun, i), has = st.days.has(d);
-    return `<div class="wday ${has ? 'on' : ''} ${d === t ? 'now' : ''} ${d > t ? 'fut' : ''}"><span>${lb}</span><b>${ar(parse(d).getDate())}</b></div>`;
-  }).join('');
   const y = parse(t).getFullYear(), mo = parse(t).getMonth();
-  const firstDow = parse(t.slice(0, 7) + '-01').getDay(), dim = new Date(y, mo + 1, 0).getDate();
+  const firstDow = (parse(t.slice(0, 7) + '-01').getDay() - 6 + 7) % 7, dim = new Date(y, mo + 1, 0).getDate();
   let cells = DAYS_AR.map(lb => `<div class="mh">${lb}</div>`).join('');
   cells += Array.from({ length: firstDow }, () => '<div class="mcell blank"></div>').join('');
   for (let d = 1; d <= dim; d++) {
@@ -1542,18 +1542,20 @@ function streakCard() {
     cells += `<div class="mcell ${st.days.has(ds) ? 'on' : ''} ${ds === t ? 'now' : ''}">${ar(d)}</div>`;
   }
   const monthName = parse(t).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
-  const msg = st.cur >= 2 ? 'كمّل كده — متكسرش السلسلة' : st.cur === 1 ? 'الستريك بدأ — تمرين بكرة يخليه يومين' : (st.total ? 'لسه مفيش ستريك حالي — أول تمرين النهاردة يبدأه' : 'أول تمرين تسجله يبدأ الستريك');
   return `<div class="card">
     <h2>${svg('fire')} الستريك</h2>
     <div class="streaktop">
       <div class="flame">${svg('fire')}</div>
-      <div><b class="snum">${ar(st.cur)}</b><span class="mut">${st.cur === 1 ? 'يوم' : st.cur === 2 ? 'يومين' : 'أيام'} متتالية</span></div>
-      <div class="sbest"><span class="mut">أطول ستريك</span><b>${ar(st.longest)}</b></div>
+      <div><b class="snum">${ar(st.cur)}</b><span class="mut">${st.cur === 1 ? 'أسبوع متتالي' : 'أسابيع متتالية'}</span></div>
+      <div class="sbest"><span class="mut">أطول ستريك</span><b>${ar(st.longest)}</b><span class="mut">أسابيع</span></div>
     </div>
-    <div class="mut" style="margin-top:8px">${msg}</div>
-    <div class="wstrip">${week}</div>
-    <div class="mut" style="margin-top:12px">${monthName} · ${ar(st.month)} يوم تمرين الشهر ده</div>
-    <div class="mcal">${cells}</div>
+    <div class="srule">أي أسبوع فيه ${ar(WEEK_MIN)} تمرينات أو أكتر بيكمّل السلسلة · الأسبوع الحالي مايكسرهاش غير لما يخلص</div>
+    <div class="mut" style="margin-top:7px">${st.weeks ? 'الأسبوع ده: ' + nSess(st.curWeek) + ' · ' + nWeek(st.weeks) + ' فيهم تمرين' : 'لسه مفيش سجل — أول تمرين تسجله هيبدأ الحساب'}</div>
+    <div class="slog">
+      <div class="slogh">${svg('dumb')} سجل التمرين · ${monthName}</div>
+      <div class="mut">الأيام اللي سجلت فيها فعلاً — مش جدول ولا أيام محددة. ${ar(st.month)} يوم الشهر ده.</div>
+      <div class="mcal">${cells}</div>
+    </div>
   </div>`;
 }
 
