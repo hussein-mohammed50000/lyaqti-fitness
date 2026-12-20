@@ -1299,7 +1299,7 @@ function workProgCard() {
     <div class="wsel"><select id="progEx">${names.map(n => `<option value="${esc(n)}"${n === progEx ? ' selected' : ''}>${esc(enOf(n))}</option>`).join('')}</select></div>
     <div class="pstats">
       <div class="mac"><b>${ar(toDisp(l.top))}</b><span class="mut">أعلى وزن (${unitLbl()})</span></div>
-      <div class="mac"><b class="dl ${dcls}">${s.length < 2 ? '—' : (dTop > 0 ? '+' : dTop < 0 ? '−' : '') + ar(Math.abs(dTop)) + (pct != null ? ' <span style="font-size:11px">(' + (pct > 0 ? '+' : pct < 0 ? '−' : '') + ar(Math.abs(pct)) + '٪)</span>' : '')}</b><span class="mut">الفرق من أول مرة</span></div>
+      <div class="mac"><b class="dl ${dcls}" style="white-space:nowrap">${s.length < 2 ? '—' : (dTop > 0 ? '+' : dTop < 0 ? '−' : '') + ar(Math.abs(dTop))}</b><span class="mut">من أول مرة${s.length > 1 && pct != null ? ' (' + (pct > 0 ? '+' : pct < 0 ? '−' : '') + ar(Math.abs(pct)) + '٪)' : ''}</span></div>
       <div class="mac"><b>${ar(s.length)}</b><span class="mut">جلسة</span></div>
     </div>
     <div class="mut" style="margin:12px 0 2px">أعلى وزن في كل جلسة${rows.length < s.length ? ' (آخر ' + ar(rows.length) + ' جلسة)' : ''}</div>
