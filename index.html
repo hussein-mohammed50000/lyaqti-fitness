@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0c0410">
 <meta name="description" content="Shinigami — خريطة عضلات تفاعلية وتمارين لكل جزء">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="14-icon-192.png">
-<link rel="apple-touch-icon" href="14-icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Shinigami</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1148,7 +1148,7 @@ function notifyRest() {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     if (!navigator.serviceWorker || !navigator.serviceWorker.ready) return;
     navigator.serviceWorker.ready.then(r => r.showNotification('خلصت الراحة 💪', {
-      body: 'ابدأ المجموعة اللي بعدها', tag: 'rest-done', icon: '14-icon-192.png', badge: '14-icon-192.png',
+      body: 'ابدأ المجموعة اللي بعدها', tag: 'rest-done', icon: 'icon-192.png', badge: 'icon-192.png',
       vibrate: [350, 120, 350, 120, 500], renotify: true
     })).catch(() => {});
   } catch (e) {}
