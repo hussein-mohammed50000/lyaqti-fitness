@@ -1,6 +1,7 @@
 {
-  "name": "لياقتي",
-  "short_name": "لياقتي",
+  "name": "Shinigami",
+  "short_name": "Shinigami",
+  "description": "خريطة عضلات تفاعلية وتمارين لكل جزء",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",

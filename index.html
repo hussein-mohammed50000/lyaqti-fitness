@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b14">
-<meta name="description" content="لياقتي — خريطة عضلات تفاعلية وتمارين لكل جزء">
+<meta name="description" content="Shinigami — خريطة عضلات تفاعلية وتمارين لكل جزء">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="14-icon-192.png">
 <link rel="apple-touch-icon" href="14-icon-192.png">
-<title>لياقتي</title>
+<title>Shinigami</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -17,9 +17,11 @@
   --r:20px;
 }
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Arabic","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
-body{background:radial-gradient(900px 420px at 100% -8%,#12365a66,transparent),radial-gradient(700px 380px at -10% 8%,#1b2a5e55,transparent),var(--bg);min-height:100vh}
+body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill-opacity%3D%220.032%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2211.2%22%20fill%3D%22%23ff3b4e%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.1%22%20fill%3D%22%23ff8b96%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%226.2%22%20r%3D%221.85%22%20fill%3D%22%23ff8b96%22%2F%3E%3Cpath%20d%3D%22M12%204.35C15.9%204.65%2018.6%207.2%2018.9%2011.2C18.2%207.9%2015.4%206.2%2012.6%206.95Z%22%20fill%3D%22%23ff8b96%22%2F%3E%3Cg%20transform%3D%22rotate%28120%2012%2012%29%22%20fill%3D%22%23ff8b96%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%226.2%22%20r%3D%221.85%22%2F%3E%3Cpath%20d%3D%22M12%204.35C15.9%204.65%2018.6%207.2%2018.9%2011.2C18.2%207.9%2015.4%206.2%2012.6%206.95Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate%28240%2012%2012%29%22%20fill%3D%22%23ff8b96%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%226.2%22%20r%3D%221.85%22%2F%3E%3Cpath%20d%3D%22M12%204.35C15.9%204.65%2018.6%207.2%2018.9%2011.2C18.2%207.9%2015.4%206.2%2012.6%206.95Z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"),radial-gradient(900px 420px at 100% -8%,#12365a66,transparent),radial-gradient(700px 380px at -10% 8%,#1b2a5e55,transparent);background-repeat:repeat,no-repeat,no-repeat;background-size:190px 190px,auto,auto;background-attachment:fixed;min-height:100vh}
 header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:#070b14e0;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff0d}
-.brand{font-size:21px;font-weight:800;letter-spacing:-.2px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand{display:flex;align-items:center;gap:7px}
+.brand .mk{width:21px;height:21px;display:block;flex:none;filter:drop-shadow(0 0 6px #d6202b66)}
+.brand .bn{font-size:21px;font-weight:800;letter-spacing:-.2px;background:linear-gradient(90deg,#ff7a7a,#d6202b);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--mut);font-size:12.5px}
 .pill{background:var(--card);border:1px solid var(--line);padding:5px 12px;border-radius:999px;color:var(--mut);font-size:12.5px;white-space:nowrap}
 main{padding:14px 14px 108px;max-width:560px;margin:0 auto}
@@ -105,6 +107,8 @@ svg.chart{width:100%;height:auto;display:block;direction:ltr}
 .ob .lead{color:var(--mut);margin:0 0 14px}
 .logo{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;margin:20px auto 10px;box-shadow:0 10px 30px #22d3a540}
 .logo svg{width:40px;height:40px;stroke:#04241c;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.logoU{width:78px;height:78px;border-radius:24px;background:radial-gradient(120% 120% at 32% 26%,#2b0b12,#0a0507 72%);display:flex;align-items:center;justify-content:center;margin:20px auto 10px;box-shadow:0 10px 30px #d6202b33,inset 0 0 0 1px #ffffff12}
+.logoU svg{width:50px;height:50px;display:block}
 .unit{position:relative}
 .unit input{padding-inline-end:52px}
 .unit span{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:13px}
@@ -317,7 +321,7 @@ body.resting #exov{padding-bottom:135px}
 </style>
 </head>
 <body>
-<header id="hdr"><div><div class="brand">لياقتي</div><div id="hdrSub" class="sub"></div></div><div id="hdrDate" class="pill"></div></header>
+<header id="hdr"><div><div class="brand"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.2" fill="#d6202b"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#2a0509" stroke-width="1.1" opacity=".6"/><circle cx="12" cy="12" r="3.1" fill="#180408"/><g fill="#180408"><circle cx="12" cy="6.2" r="1.85"/><path d="M12 4.35C15.9 4.65 18.6 7.2 18.9 11.2C18.2 7.9 15.4 6.2 12.6 6.95Z"/><g transform="rotate(120 12 12)"><circle cx="12" cy="6.2" r="1.85"/><path d="M12 4.35C15.9 4.65 18.6 7.2 18.9 11.2C18.2 7.9 15.4 6.2 12.6 6.95Z"/></g><g transform="rotate(240 12 12)"><circle cx="12" cy="6.2" r="1.85"/><path d="M12 4.35C15.9 4.65 18.6 7.2 18.9 11.2C18.2 7.9 15.4 6.2 12.6 6.95Z"/></g></g></svg><span class="bn">Shinigami</span></div><div id="hdrSub" class="sub"></div></div><div id="hdrDate" class="pill"></div></header>
 <main id="app"></main>
 <nav id="tabs"></nav>
 <script>
@@ -382,6 +386,7 @@ IC.home = IC.today; IC.work = IC.dumb;
 IC.muscles = '<circle cx="12" cy="4.2" r="2.3"/><path d="M7.5 8.5h9l-1.2 5.5H8.7z"/><path d="M8.6 14 7.4 21M15.4 14 16.6 21"/>';
 IC.chat='<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>';
 const svg = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+const UCHIHA = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.2" fill="#d6202b"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#2a0509" stroke-width="1.1" opacity=".6"/><circle cx="12" cy="12" r="3.1" fill="#180408"/><g fill="#180408"><circle cx="12" cy="6.2" r="1.85"/><path d="M12 4.35C15.9 4.65 18.6 7.2 18.9 11.2C18.2 7.9 15.4 6.2 12.6 6.95Z"/><g transform="rotate(120 12 12)"><circle cx="12" cy="6.2" r="1.85"/><path d="M12 4.35C15.9 4.65 18.6 7.2 18.9 11.2C18.2 7.9 15.4 6.2 12.6 6.95Z"/></g><g transform="rotate(240 12 12)"><circle cx="12" cy="6.2" r="1.85"/><path d="M12 4.35C15.9 4.65 18.6 7.2 18.9 11.2C18.2 7.9 15.4 6.2 12.6 6.95Z"/></g></g></svg>`;
 
 // ---------- profile + calorie math ----------
 const ACT = {
@@ -441,7 +446,7 @@ function renderOb() {
   $('#hdr').style.display = 'none'; $('#tabs').style.display = 'none';
   const dots = `<div class="dots">${[0, 1, 2, 3].map(i => `<i class="${i <= obStep ? 'on' : ''}"></i>`).join('')}</div>`;
   let h = '';
-  if (obStep === 0) h = `<div class="logo">${svg('bolt')}</div><h1 style="text-align:center">أهلا بيك في لياقتي</h1>
+  if (obStep === 0) h = `<div class="logoU">${UCHIHA}</div><h1 style="text-align:center">أهلا بيك في Shinigami</h1>
     <p class="lead" style="text-align:center">هنسأل كام سؤال بسيط عشان نحسبلك السعرات والبروتين على جسمك إنت، مش رقم ثابت.</p>
     <label class="f">اسمك (اختياري)</label><input id="o_name" value="${esc(ob.name || '')}" placeholder="اكتب اسمك">
     <label class="f">النوع</label>${seg('sex', [{ v: 'm', t: 'ذكر' }, { v: 'f', t: 'أنثى' }], ob.sex)}
