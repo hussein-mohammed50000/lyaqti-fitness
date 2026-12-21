@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080506">
+<meta name="theme-color" content="#0c0410">
 <meta name="description" content="Shinigami — خريطة عضلات تفاعلية وتمارين لكل جزء">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="14-icon-192.png">
@@ -15,6 +15,8 @@
   --bg:#080506;--bg2:#150a0d;--card:rgba(26,14,17,.62);--card2:rgba(44,23,28,.72);--line:rgba(255,120,120,.16);
   --tx:#f7f2ef;--mut:#b6a2a5;--ac:#e11d2e;--ac2:#8c1420;--warn:#f0b429;--bad:#f87171;--pr:#e0a92b;
   --r:20px;--gold:#e0a92b;
+  --grad:linear-gradient(135deg,#ff4d63 0%,#e11d2e 32%,#a21cc0 70%,#ff8a2b 100%);
+  --grad-r:linear-gradient(135deg,#ff4d63,#e11d2e 55%,#b8177f);
 }
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Arabic","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
 body{background-color:var(--bg);min-height:100vh}
@@ -319,12 +321,122 @@ body.resting #exov{padding-bottom:135px}
 .mcell.now{border-color:var(--ac2);color:#fff;font-weight:700}
 .mcell.blank{background:none;border:0}
 
+/* ================= Gradient UI (Dec 21, 2026) ================= */
+html{background:#080409}
+body{background:transparent}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(72% 46% at 6% -8%, rgba(255,45,80,.42), rgba(255,45,80,0) 62%),
+    radial-gradient(66% 44% at 104% 2%, rgba(124,58,237,.40), rgba(124,58,237,0) 64%),
+    radial-gradient(64% 40% at 46% 44%, rgba(162,28,192,.16), rgba(162,28,192,0) 72%),
+    radial-gradient(92% 52% at 92% 106%, rgba(255,138,43,.28), rgba(255,138,43,0) 68%),
+    linear-gradient(180deg,#0d0410 0%,#0a0510 42%,#08040b 100%);
+}
+header{
+  background:linear-gradient(180deg,rgba(26,7,19,.88),rgba(11,5,12,.66));
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,.10);box-shadow:0 8px 24px rgba(0,0,0,.32)
+}
+.bn{background:linear-gradient(96deg,#ffffff 6%,#ff6b7d 40%,#c026d3 74%,#ffa94d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);color:#efe3e6}
+.card{
+  background:linear-gradient(160deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 46%,rgba(255,255,255,.015));
+  border:1px solid rgba(255,255,255,.14);border-radius:22px;
+  box-shadow:0 12px 30px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.10);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)
+}
+.hero{background:linear-gradient(155deg,rgba(255,45,80,.28),rgba(162,28,192,.20) 52%,rgba(255,138,43,.18) 100%);border-color:rgba(255,120,140,.34)}
+nav{
+  background:linear-gradient(180deg,rgba(22,7,17,.74),rgba(8,4,10,.95));
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border-top:1px solid rgba(255,255,255,.10)
+}
+nav button{color:#b39aa6}
+nav button.on{background:var(--grad);box-shadow:0 8px 20px rgba(200,20,60,.42),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn{background:var(--grad);box-shadow:0 10px 24px rgba(190,20,70,.34),inset 0 1px 0 rgba(255,255,255,.26);border-radius:16px}
+.btn.sec{background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);color:#fff}
+.btn.del{background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.30);color:#fca5a5}
+.seg button,.chips button,.modesw button,.seg2 button,.unitseg button,.mini,.navbtn{
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.13);color:#efe6e8
+}
+.seg button.on,.chips button.on,.modesw button.on,.seg2 button.on,.unitseg button.on,.mini.add{
+  background:var(--grad-r);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(190,20,70,.30);font-weight:700
+}
+input,select,textarea{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.13)}
+input:focus,select:focus{border-color:rgba(255,110,130,.55);background:rgba(255,255,255,.10);box-shadow:0 0 0 3px rgba(225,29,46,.16)}
+.mac,.prc,.sbest,.cnt,.formula,.mcell{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.11)}
+.quick button{background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.13);box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.quick svg{stroke:var(--ac)}
+.guide,.excard,.exitem,.lastbox,.lbchip,#restbar,.exovin,#exSug{
+  background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.035));
+  border:1px solid rgba(255,255,255,.13);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
+}
+.lastbox{border-style:solid}
+.note,.srule,.tipbox,.bub.s{background:linear-gradient(160deg,rgba(255,77,99,.16),rgba(162,28,192,.11));border:1px solid rgba(255,120,140,.26);color:#ffdde2}
+.bub.e{background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.34)}
+.bub.u{background:var(--grad-r)}
+.bub.a{background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.12)}
+#chat{background:linear-gradient(180deg,rgba(12,4,14,.94),rgba(8,4,10,.97))}
+#fab{background:var(--grad);box-shadow:0 10px 26px rgba(190,20,70,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.logo{background:var(--grad);box-shadow:0 10px 30px rgba(200,20,80,.42)}
+.bar{background:rgba(255,255,255,.07)}
+.bar>i{background:linear-gradient(90deg,#ff4d63,#e11d2e 45%,#a21cc0)}
+.bar.pr>i{background:linear-gradient(90deg,#ffb347,#ff6b35 50%,#e11d2e)}
+.bar.cb>i{background:linear-gradient(90deg,#ffd166,#ff9a3c)}
+.bar.ft>i{background:linear-gradient(90deg,#ff6b7a,#a21cc0)}
+.flame{background:linear-gradient(135deg,#ffb347,#ff4d63 46%,#a21cc0);box-shadow:0 8px 22px rgba(255,90,60,.42)}
+.snum{background:linear-gradient(120deg,#ffffff,#ff8090 58%,#d18aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mcell.on{background:linear-gradient(160deg,rgba(255,77,99,.55),rgba(162,28,192,.42));border-color:rgba(255,140,160,.60);color:#fff}
+.mcell.now{border-color:#ff8a9c;box-shadow:inset 0 0 0 1px rgba(255,138,156,.45)}
+.prnew{background:var(--grad-r)}
+.eyebrow,.card h2 svg,.slogh svg{color:#ff5d73;stroke:#ff5d73}
+.toast{background:linear-gradient(135deg,#fff0f2,#ffe3ec);color:#1a0a12}
+
+/* ---- header menu + navigation drawer ---- */
+.hbrand{display:flex;align-items:center;gap:10px;min-width:0}
+.icobtn{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:#fff;border-radius:13px;
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.16)}
+.icobtn:active{transform:scale(.95)}
+.icobtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#scrim{position:fixed;inset:0;z-index:18;background:rgba(6,2,8,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .24s}
+body.drawer-open #scrim{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(80vw,308px);z-index:19;display:flex;flex-direction:column;
+  padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  background:radial-gradient(120% 58% at 88% -8%,rgba(255,45,80,.30),rgba(255,45,80,0) 62%),radial-gradient(110% 50% at 6% 104%,rgba(124,58,237,.30),rgba(124,58,237,0) 66%),linear-gradient(168deg,#1d0818,#0c0410);
+  border-inline-end:1px solid rgba(255,255,255,.12);box-shadow:0 0 44px rgba(0,0,0,.62);
+  transform:translateX(105%);transition:transform .27s cubic-bezier(.32,.72,.28,1);will-change:transform;overflow-y:auto}
+body.drawer-open #drawer{transform:translateX(0)}
+body.drawer-open{overflow:hidden}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 14px;border-bottom:1px solid rgba(255,255,255,.09)}
+.dhead .bn{font-size:21px}
+.dlist{display:flex;flex-direction:column;gap:6px;padding:14px 0;flex:1}
+.ditem{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:#efe6e8;font:inherit;font-size:15.5px;padding:13px 14px;border-radius:16px;cursor:pointer;text-align:start;transition:background .15s}
+.ditem svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ditem.on{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 10px 22px rgba(190,20,70,.36),inset 0 1px 0 rgba(255,255,255,.24)}
+.ditem:not(.on):active{background:rgba(255,255,255,.08)}
+.dfoot{border-top:1px solid rgba(255,255,255,.09);padding-top:12px}
+.dtog{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:#e7d9da}
+.dtog input{-webkit-appearance:none;appearance:none;width:46px;height:27px;flex:none;border-radius:999px;position:relative;margin:0;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.20);transition:background .18s,border-color .18s}
+.dtog input::after{content:'';position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .18s;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.dtog input:checked{background:var(--grad-r);border-color:transparent}
+.dtog input:checked::after{left:21px}
+.dnote{font-size:11.5px;color:#a08a8e;margin-top:8px;line-height:1.6}
+body.notabs main{padding-bottom:92px}
+body.notabs #fab{bottom:calc(18px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<header id="hdr"><div class="brandwrap"><span class="bn">Shinigami</span></div><div class="hmeta"><div id="hdrDate" class="pill"></div><div id="hdrSub" class="sub"></div></div></header>
+<header id="hdr"><div class="hbrand"><button id="menuBtn" class="icobtn" aria-label="القائمة" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="bn">Shinigami</span></div><div class="hmeta"><div id="hdrDate" class="pill"></div><div id="hdrSub" class="sub"></div></div></header>
 <main id="app"></main>
 <nav id="tabs"></nav>
+<div id="scrim" aria-hidden="true"></div>
+<aside id="drawer" aria-hidden="true" aria-label="القائمة">
+  <div class="dhead"><span class="bn">Shinigami</span><button id="drawerClose" class="icobtn" aria-label="اقفل القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="drawerList" class="dlist"></div>
+  <div class="dfoot"><label class="dtog"><span>شريط التبويبات تحت</span><input type="checkbox" id="tabsToggle"></label><div class="dnote">القائمة دي التنقل الأساسي دلوقتي. فعّل الشريط لو عايز التنقلين مع بعض.</div></div>
+</aside>
 <script>
 'use strict';
 // ---------- storage (same key as v1 so old data is kept) ----------
@@ -922,7 +1034,7 @@ const BODY_BASE = {
 // ---------- helpers shared by views ----------
 function ring(frac, over) {
   const RR = 70, C = 2 * Math.PI * RR, f = Math.max(0, Math.min(1, frac));
-  return `<svg viewBox="0 0 170 170"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e11d2e"/><stop offset="1" stop-color="#c81a2a"/></linearGradient></defs>
+  return `<svg viewBox="0 0 170 170"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d63"/><stop offset=".55" stop-color="#e11d2e"/><stop offset="1" stop-color="#a21cc0"/></linearGradient></defs>
   <circle cx="85" cy="85" r="${RR}" fill="none" stroke="rgba(12,6,8,.55)" stroke-width="14"/>
   <circle cx="85" cy="85" r="${RR}" fill="none" stroke="${over ? '#f87171' : 'url(#g)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}"/></svg>`;
 }
@@ -1118,7 +1230,7 @@ function bodySVG(view, prim, sec) {
   const cl = id => (prim && prim.includes(id)) ? 'mr p' : (sec && sec.includes(id)) ? 'mr s' : 'mr';
   const ms = BODY[view].map(r => r.p.map(p => `<polygon class="${cl(r.r)}" data-r="${r.r}" points="${p}"/>`).join('')).join('');
   return `<svg viewBox="0 0 100 202" class="body" role="img" aria-label="خريطة عضلات الجسم">
-  <defs><linearGradient id="mgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d5e"/><stop offset="1" stop-color="#8c1420"/></linearGradient></defs>
+  <defs><linearGradient id="mgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d5e"/><stop offset="1" stop-color="#a21cc0"/></linearGradient></defs>
   <g class="bs">${base}</g><g class="ms">${ms}</g></svg>`;
 }
 
@@ -2073,11 +2185,63 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 // ---------- shell ----------
 const TABS = [['home', 'الرئيسية'], ['muscles', 'العضلات'], ['food', 'الأكل'], ['progress', 'التقدم'], ['me', 'أنا']];
+function tabsOn() { return !!(S.settings && S.settings.bottomTabs); }
+function applyTabs() {
+  const on = tabsOn();
+  $('#tabs').style.display = on ? '' : 'none';
+  document.body.classList.toggle('notabs', !on);
+  const tg = $('#tabsToggle'); if (tg) tg.checked = on;
+}
+function syncTabs() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('#drawerList .ditem').forEach(b => b.classList.toggle('on', b.dataset.dtab === tab));
+}
+function openDrawer() {
+  document.body.classList.add('drawer-open');
+  $('#drawer').setAttribute('aria-hidden', 'false');
+  $('#menuBtn').setAttribute('aria-expanded', 'true');
+}
+function closeDrawer() {
+  const d = $('#drawer');
+  d.style.transition = ''; d.style.transform = '';
+  document.body.classList.remove('drawer-open');
+  d.setAttribute('aria-hidden', 'true');
+  $('#menuBtn').setAttribute('aria-expanded', 'false');
+}
 function showShell() {
-  $('#hdr').style.display = ''; $('#tabs').style.display = '';
+  $('#hdr').style.display = '';
   $('#tabs').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}">${svg(k)}<span>${t}</span></button>`).join('');
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; window.scrollTo(0, 0); render(); });
+  $('#drawerList').innerHTML = TABS.map(([k, t]) => `<button class="ditem" data-dtab="${k}">${svg(k)}<span>${t}</span></button>`).join('');
+  document.querySelectorAll('#drawerList .ditem').forEach(b => b.onclick = () => { tab = b.dataset.dtab; closeDrawer(); window.scrollTo(0, 0); render(); });
+  applyTabs(); syncTabs();
 }
+$('#menuBtn').onclick = () => { document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer(); };
+$('#drawerClose').onclick = closeDrawer;
+$('#scrim').onclick = closeDrawer;
+$('#tabsToggle').onchange = e => {
+  S.settings = S.settings || {};
+  S.settings.bottomTabs = !!e.target.checked;
+  save(); applyTabs();
+  toast(e.target.checked ? 'شريط التبويبات رجع' : 'شريط التبويبات اتشال');
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+(function drawerSwipe() {
+  const d = $('#drawer'); let sx = 0, sy = 0, dx = 0, act = false;
+  d.addEventListener('touchstart', e => {
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0; act = true; d.style.transition = 'none';
+  }, { passive: true });
+  d.addEventListener('touchmove', e => {
+    if (!act) return;
+    const t = e.touches[0]; dx = t.clientX - sx; const dy = t.clientY - sy;
+    if (Math.abs(dy) > Math.abs(dx) + 6) return;
+    d.style.transform = 'translateX(' + Math.max(0, Math.min(dx, d.offsetWidth)) + 'px)';
+  }, { passive: true });
+  d.addEventListener('touchend', () => {
+    if (!act) return; act = false; d.style.transition = '';
+    if (dx > 70) closeDrawer(); else d.style.transform = '';
+  });
+})();
 async function render() {
   if (!S.profile) { if (!ob) startOb(false); return; }
   const app = $('#app'), scroll = window.scrollY;
@@ -2088,7 +2252,7 @@ async function render() {
   else if (tab === 'photos') { app.innerHTML = await viewPhotos(); bindPhotos(); }
   else if (tab === 'progress') { app.innerHTML = viewProgress(); bindHome(); }
   else { app.innerHTML = viewMe(); bindMe(); }
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  syncTabs();
   if (!$('#fab')) { const f = document.createElement('button'); f.id = 'fab'; f.innerHTML = svg('chat'); f.onclick = openChat; document.body.appendChild(f); }
   $('#hdrDate').textContent = fmtDate(today());
   $('#hdrSub').textContent = S.profile.name ? 'أهلا يا ' + S.profile.name : 'تمارينك وأكلك في مكان واحد';
@@ -2120,3 +2284,4 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
