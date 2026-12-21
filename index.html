@@ -110,8 +110,8 @@ svg.chart{width:100%;height:auto;display:block;direction:ltr}
 .ob .lead{color:var(--mut);margin:0 0 14px}
 .logo{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;margin:20px auto 10px;box-shadow:0 10px 30px #e11d2e40}
 .logo svg{width:40px;height:40px;stroke:#ffffff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.logoU{width:78px;height:78px;border-radius:24px;background:radial-gradient(120% 120% at 32% 26%,#2b0b12,#0a0507 72%);display:flex;align-items:center;justify-content:center;margin:20px auto 10px;box-shadow:0 10px 30px #d6202b33,inset 0 0 0 1px #ffffff12}
-.logoU svg{width:50px;height:50px;display:block}
+.logoU{width:78px;height:78px;display:flex;align-items:center;justify-content:center;margin:20px auto 10px}
+.logoU img{width:76px;height:76px;display:block}
 .unit{position:relative}
 .unit input{padding-inline-end:52px}
 .unit span{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:13px}
@@ -559,7 +559,7 @@ function renderOb() {
   $('#hdr').style.display = 'none'; $('#tabs').style.display = 'none';
   const dots = `<div class="dots">${[0, 1, 2, 3].map(i => `<i class="${i <= obStep ? 'on' : ''}"></i>`).join('')}</div>`;
   let h = '';
-  if (obStep === 0) h = `<div class="logoU">${UCHIHA}</div><h1 style="text-align:center">أهلا بيك في Shinigami</h1>
+  if (obStep === 0) h = `<div class="logoU"><img src="mark-s.png" alt=""></div><h1 style="text-align:center">أهلا بيك في Shinigami</h1>
     <p class="lead" style="text-align:center">هنسأل كام سؤال بسيط عشان نحسبلك السعرات والبروتين على جسمك إنت، مش رقم ثابت.</p>
     <label class="f">اسمك (اختياري)</label><input id="o_name" value="${esc(ob.name || '')}" placeholder="اكتب اسمك">
     <label class="f">النوع</label>${seg('sex', [{ v: 'm', t: 'ذكر' }, { v: 'f', t: 'أنثى' }], ob.sex)}
