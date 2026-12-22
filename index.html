@@ -54,6 +54,8 @@ input[type=file]{padding:10px}
 .seg button.on{border-color:var(--ac);background:#e11d2e20;color:var(--ac);font-weight:700}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible;row-gap:8px}
+.chips.wrap button{flex:0 1 auto}
 .chips button{flex:0 0 auto;font:inherit;font-size:13px;color:#e7d9da;background:rgba(12,6,8,.55);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;white-space:nowrap;transition:.15s}
 .chips button.on{border-color:var(--ac);color:#ffffff;background:linear-gradient(90deg,var(--ac),#a8111f);font-weight:700}
 .mut{color:var(--mut);font-size:13px}
@@ -1383,8 +1385,8 @@ function viewSystem() {
   return `<div class="card">
     <h2>${svg('dumb')} نظام التمرين</h2>
     <div class="mut">اختار النظام واليوم اللي هتلعبهم. مفيش جدول إجباري ومفيش «اليوم اللي بعده» — إنت اللي بتختار كل مرة.</div>
-    <div class="chips" style="margin-top:10px">${Object.entries(SYSTEMS).map(([k, v]) => `<button data-sys="${k}" class="${k === sp.id ? 'on' : ''}">${v.t}<small>${v.ar}</small></button>`).join('')}</div>
-    <div class="chips">${sys.d.map((d, i) => `<button data-sysday="${i}" class="${i === di ? 'on' : ''}">${d.t}<small>${d.ar}</small></button>`).join('')}</div>
+    <div class="chips wrap" style="margin-top:10px">${Object.entries(SYSTEMS).map(([k, v]) => `<button data-sys="${k}" class="${k === sp.id ? 'on' : ''}">${v.t}<small>${v.ar}</small></button>`).join('')}</div>
+    <div class="chips wrap">${sys.d.map((d, i) => `<button data-sysday="${i}" class="${i === di ? 'on' : ''}">${d.t}<small>${d.ar}</small></button>`).join('')}</div>
     <div class="mut" style="margin-top:2px">${ar(exs.length)} تمرين في ${day.t} · ${day.ar}</div>
   </div>
   <div id="sysList">${exs.map(n => exCard(n)).join('')}</div>
