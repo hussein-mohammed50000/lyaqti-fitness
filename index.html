@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0410">
-<meta name="description" content="Shinigami — خريطة عضلات تفاعلية وتمارين لكل جزء">
+<meta name="description" content="Redline — خريطة عضلات تفاعلية وتمارين لكل جزء">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Shinigami</title>
+<title>Redline</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -479,12 +479,12 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.5)
 </style>
 </head>
 <body>
-<header id="hdr"><div class="hbrand"><button id="menuBtn" class="icobtn" aria-label="القائمة" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="bn">Shinigami</span></div><div class="hmeta"><div id="hdrDate" class="pill"></div><div id="hdrSub" class="sub"></div></div></header>
+<header id="hdr"><div class="hbrand"><button id="menuBtn" class="icobtn" aria-label="القائمة" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="bn">Redline</span></div><div class="hmeta"><div id="hdrDate" class="pill"></div><div id="hdrSub" class="sub"></div></div></header>
 <main id="app"></main>
 <nav id="tabs"></nav>
 <div id="scrim" aria-hidden="true"></div>
 <aside id="drawer" aria-hidden="true" aria-label="القائمة">
-  <div class="dhead"><span class="bn">Shinigami</span><button id="drawerClose" class="icobtn" aria-label="اقفل القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dhead"><span class="bn">Redline</span><button id="drawerClose" class="icobtn" aria-label="اقفل القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="drawerList" class="dlist"></div>
   <div class="dfoot"><label class="dtog"><span>شريط التبويبات تحت</span><input type="checkbox" id="tabsToggle"></label><div class="dnote">القائمة دي التنقل الأساسي دلوقتي. فعّل الشريط لو عايز التنقلين مع بعض.</div></div>
 </aside>
@@ -610,7 +610,7 @@ function renderOb() {
   $('#hdr').style.display = 'none'; $('#tabs').style.display = 'none';
   const dots = `<div class="dots">${[0, 1, 2, 3].map(i => `<i class="${i <= obStep ? 'on' : ''}"></i>`).join('')}</div>`;
   let h = '';
-  if (obStep === 0) h = `<div class="logoU"><img src="mark-s.png" alt=""></div><h1 style="text-align:center">أهلا بيك في Shinigami</h1>
+  if (obStep === 0) h = `<div class="logoU"><img src="mark-r.png" alt=""></div><h1 style="text-align:center">أهلا بيك في Redline</h1>
     <p class="lead" style="text-align:center">هنسأل كام سؤال بسيط عشان نحسبلك السعرات والبروتين على جسمك إنت، مش رقم ثابت.</p>
     <label class="f">اسمك (اختياري)</label><input id="o_name" value="${esc(ob.name || '')}" placeholder="اكتب اسمك">
     <label class="f">النوع</label>${seg('sex', [{ v: 'm', t: 'ذكر' }, { v: 'f', t: 'أنثى' }], ob.sex)}
